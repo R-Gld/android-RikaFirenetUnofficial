@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Tests, lint and APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      # The release build is unsigned here: it only checks that code shrinking works.
+      - run: ./gradlew :core:test :app:lintDebug :app:assembleDebug :app:assembleRelease
+      - uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: GitHub release
+    needs: check
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      # Certificate of the release key: Android refuses an update signed with another one.
+      CERTIFICATE_SHA256: 90e2b6d457c4b4b8ec9952e99dd51a5a8f7f749bf5f2d7075d194b9baea6340a
+    steps:
+      - uses: actions/checkout@v7
+      # No Gradle cache: what gets published is built from scratch.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Restore the signing key
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::The SIGNING_* secrets are missing, see the Release section of the README"
+            exit 1
+          fi
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+      - name: Build the signed APK
+        run: ./gradlew --no-build-cache :app:assembleRelease -PappVersion="${GITHUB_REF_NAME#v}"
+        env:
+          SIGNING_KEYSTORE: ${{ runner.temp }}/release.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+      - name: Check the signature
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | tee certs.txt
+          if ! grep -q "certificate SHA-256 digest: ${CERTIFICATE_SHA256:?}$" certs.txt; then
+            echo "::error::Not signed with the release key: users could not update"
+            exit 1
+          fi
+          cp app/build/outputs/apk/release/app-release.apk "rika-firenet-$GITHUB_REF_NAME.apk"
+      # Notes list the pull requests merged since the previous release; a release written by
+      # hand beforehand keeps its text and only receives the APK.
+      - name: Publish
+        run: |
+          apk="rika-firenet-$GITHUB_REF_NAME.apk"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$apk" --clobber
+          else
+            flags=()
+            case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+            gh release create "$GITHUB_REF_NAME" "$apk" --verify-tag --title "$GITHUB_REF_NAME" --generate-notes "${flags[@]}"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
