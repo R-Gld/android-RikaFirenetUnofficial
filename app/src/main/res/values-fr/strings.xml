@@ -206,4 +206,5 @@
     <string name="stove_name">Nom du poêle</string>
     <string name="saved">Enregistré</string>
     <string name="form_rejected">Le site a refusé cette modification</string>
+    <string name="saved_differently">Enregistré, mais le site a gardé d’autres valeurs</string>
 </resources>

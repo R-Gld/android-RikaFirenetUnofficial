@@ -206,4 +206,5 @@
     <string name="stove_name">Nome della stufa</string>
     <string name="saved">Salvato</string>
     <string name="form_rejected">Il sito ha rifiutato questa modifica</string>
+    <string name="saved_differently">Salvato, ma il sito ha mantenuto altri valori</string>
 </resources>

@@ -206,4 +206,5 @@
     <string name="stove_name">Brændeovnens navn</string>
     <string name="saved">Gemt</string>
     <string name="form_rejected">Webstedet afviste denne ændring</string>
+    <string name="saved_differently">Gemt, men webstedet beholdt andre værdier</string>
 </resources>

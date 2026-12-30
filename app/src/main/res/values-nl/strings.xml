@@ -206,4 +206,5 @@
     <string name="stove_name">Naam van de kachel</string>
     <string name="saved">Opgeslagen</string>
     <string name="form_rejected">De website heeft deze wijziging geweigerd</string>
+    <string name="saved_differently">Opgeslagen, maar de website heeft andere waarden behouden</string>
 </resources>

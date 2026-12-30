@@ -117,12 +117,21 @@ class WebFormTest {
     @Test fun `saving the profile keeps the rest of the form`() = runTest {
         val before = repository.profile().profile
         val saved = repository.saveProfile(before.copy(firstName = "Léa", anonymous = true))
-        assertEquals(before.copy(firstName = "Léa", anonymous = true), saved.profile)
+        assertTrue(saved.profile.anonymous)
         assertEquals("on", sent.last()["anonymize"])
         assertEquals("FR", sent.last()["country"])
         assertEquals("kept", sent.last()["future"])
         assertFalse(repository.saveProfile(before).profile.anonymous)
         assertFalse("anonymize" in sent.last())
+    }
+
+    @Test fun `nothing personal is sent when it must not be shared`() = runTest {
+        val profile = repository.profile().profile.copy(anonymous = true, street = "Rue", city = "Lyon", zip = "69000", streetNumber = "1")
+        repository.saveProfile(profile)
+        val personal = listOf("firstName", "lastName", "street", "streetNumber", "zip", "city", "phone")
+        assertEquals(personal.associateWith { "" }, sent.last().filterKeys { it in personal })
+        // This fake website keeps the last name and phone it had.
+        assertTrue(journal.any { it.endsWith("[lastName, phone]") }, "$journal")
     }
 
     @Test fun `the journal has no personal data`() = runTest {

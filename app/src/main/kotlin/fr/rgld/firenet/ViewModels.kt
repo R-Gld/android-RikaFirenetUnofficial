@@ -226,15 +226,15 @@ class ProfileViewModel(private val account: Account) : ViewModel() {
     fun save() {
         val draft = _state.value.draft ?: return
         if (_state.value.busy) return
-        run(R.string.saved) { account.repository.saveProfile(draft) }
+        run({ if (it.profile == draft.toSend()) R.string.saved else R.string.saved_differently }) { account.repository.saveProfile(draft) }
     }
 
-    private fun run(@StringRes success: Int? = null, request: suspend () -> ProfileForm) {
+    private fun run(outcome: (ProfileForm) -> Int? = { null }, request: suspend () -> ProfileForm) {
         _state.update { it.copy(busy = true, error = null, notice = null) }
         viewModelScope.launch {
             try {
                 val form = request()
-                _state.value = State(form = form, draft = form.profile, notice = success)
+                _state.value = State(form = form, draft = form.profile, notice = outcome(form))
             } catch (e: FirenetException) {
                 if (e.needsLogin) account.requireLogin()
                 _state.update {
