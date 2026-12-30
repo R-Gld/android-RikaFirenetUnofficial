@@ -36,6 +36,8 @@ class StoveRepository(
     private val client: FirenetClient,
     private val credentials: CredentialsProvider,
     private val events: EventLog = EventLog.None,
+    /** Called with each successful reading, whoever asked for it. */
+    private val onStatus: (stoveId: String, StoveData) -> Unit = { _, _ -> },
     private val confirmAttempts: Int = 10,
     private val confirmDelay: Duration = 2.seconds,
     /** Milliseconds. Must go on while the device sleeps, which the default does not on Android. */
@@ -54,7 +56,10 @@ class StoveRepository(
     suspend fun stoves(): List<Stove> = guarded { withSession { client.stoves() } }
 
     suspend fun status(stoveId: String): StoveData = guarded {
-        withSession { client.status(stoveId) }.also { logChanges(stoveId, it) }
+        withSession { client.status(stoveId) }.also {
+            logChanges(stoveId, it)
+            onStatus(stoveId, it)
+        }
     }
 
     /** Reads the current settings, applies [change], sends them and waits until the server reports them. */

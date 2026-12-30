@@ -166,4 +166,8 @@
     <string name="journal_info">Enthält weder E-Mail noch Passwort noch Seriennummer.</string>
     <string name="storage_error">Dieses Telefon konnte die Anmeldedaten nicht speichern oder lesen</string>
     <string name="controls_unreadable">Die Einstellungen des Ofens sind nicht lesbar: Er kann überwacht, aber nicht gesteuert werden.</string>
+    <string name="refresh">Aktualisieren</string>
+    <string name="refreshing">Wird aktualisiert…</string>
+    <string name="widget_description">Temperatur und Zustand des Ofens</string>
+    <string name="widget_login">Anmelden</string>
 </resources>

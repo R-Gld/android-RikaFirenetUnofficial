@@ -166,4 +166,8 @@
     <string name="journal_info">Bevat geen e-mail, wachtwoord of serienummer.</string>
     <string name="storage_error">Deze telefoon kon de inloggegevens niet opslaan of lezen</string>
     <string name="controls_unreadable">De instellingen van de kachel zijn onleesbaar: hij kan worden bewaakt, maar niet bediend.</string>
+    <string name="refresh">Vernieuwen</string>
+    <string name="refreshing">Vernieuwen…</string>
+    <string name="widget_description">Temperatuur en toestand van de kachel</string>
+    <string name="widget_login">Inloggen</string>
 </resources>

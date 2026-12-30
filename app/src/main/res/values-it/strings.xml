@@ -166,4 +166,8 @@
     <string name="journal_info">Non contiene e-mail, password né numero di serie.</string>
     <string name="storage_error">Questo telefono non ha potuto salvare o leggere le credenziali</string>
     <string name="controls_unreadable">Le impostazioni della stufa sono illeggibili: può essere sorvegliata ma non comandata.</string>
+    <string name="refresh">Aggiorna</string>
+    <string name="refreshing">Aggiornamento…</string>
+    <string name="widget_description">Temperatura e stato della stufa</string>
+    <string name="widget_login">Accedi</string>
 </resources>
