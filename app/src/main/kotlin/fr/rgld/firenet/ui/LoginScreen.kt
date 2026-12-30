@@ -1,20 +1,26 @@
 package fr.rgld.firenet.ui
 
 import android.util.Patterns
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -28,6 +34,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
@@ -58,6 +67,10 @@ fun LoginScreen(viewModel: LoginViewModel) {
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Box(
+                Modifier.size(88.dp).background(Brush.linearGradient(listOf(Ember.Bright, Ember.Deep)), CircleShape),
+                Alignment.Center,
+            ) { Icon(painterResource(R.drawable.ic_flame), null, Modifier.size(48.dp), tint = Color.White) }
             Text(stringResource(R.string.app_title), style = MaterialTheme.typography.headlineLarge)
             Text(stringResource(R.string.login_subtitle), color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(
@@ -65,6 +78,7 @@ fun LoginScreen(viewModel: LoginViewModel) {
                 onValueChange = { email = it },
                 label = { Text(stringResource(R.string.email)) },
                 singleLine = true,
+                shape = RoundedCornerShape(16.dp),
                 isError = submitted && !emailValid,
                 supportingText = { if (submitted && !emailValid) Text(stringResource(R.string.invalid_email)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
@@ -77,6 +91,7 @@ fun LoginScreen(viewModel: LoginViewModel) {
                 onValueChange = { password = it },
                 label = { Text(stringResource(R.string.password)) },
                 singleLine = true,
+                shape = RoundedCornerShape(16.dp),
                 isError = passwordMissing,
                 supportingText = { if (passwordMissing) Text(stringResource(R.string.please_enter_password)) },
                 visualTransformation = PasswordVisualTransformation(),
@@ -85,8 +100,11 @@ fun LoginScreen(viewModel: LoginViewModel) {
                 modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()
                     .semantics { contentType = ContentType.Password },
             )
-            state.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-            Button(::submit, Modifier.widthIn(max = 480.dp).fillMaxWidth(), enabled = !state.loading) {
+            state.error?.let { Alert(stringResource(it)) }
+            Button(
+                ::submit, Modifier.widthIn(max = 480.dp).fillMaxWidth().height(56.dp),
+                enabled = !state.loading, shape = RoundedCornerShape(20.dp),
+            ) {
                 if (state.loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                 else Text(stringResource(R.string.login))
             }
