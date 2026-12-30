@@ -182,4 +182,11 @@
     <string name="wood_per_day">Holz pro Tag</string>
     <string name="target_dashed">Sollwert</string>
     <string name="mean_temperature">Mittlere Raumtemperatur</string>
+    <string name="settings">Einstellungen</string>
+    <string name="lock_app">App sperren</string>
+    <string name="lock_info">Fingerabdruck, Gesicht oder Code des Telefons, nach einer Minute Abwesenheit. Benachrichtigungen und Widget bleiben sichtbar.</string>
+    <string name="lock_unavailable">Richten Sie zuerst eine Displaysperre auf diesem Telefon ein.</string>
+    <string name="locked">App gesperrt</string>
+    <string name="unlock">Entsperren</string>
+    <string name="unlock_title">Rika Firenet entsperren</string>
 </resources>

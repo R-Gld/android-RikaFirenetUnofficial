@@ -28,6 +28,7 @@ class FirenetApp : Application() {
     val journal by lazy { Journal(File(filesDir, "journal")) }
     val alerts by lazy { AlertCenter(this, journal) }
     val widgets by lazy { WidgetCenter(this, journal) }
+    val lock by lazy { AppLock(this, journal) }
     val history by lazy { HistoryStore(this, journal) }
     val account by lazy { Account(this, SecretStore(this, journal), alerts, widgets, history, journal) }
 

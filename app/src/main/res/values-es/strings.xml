@@ -182,4 +182,11 @@
     <string name="wood_per_day">Leña por día</string>
     <string name="target_dashed">Consigna</string>
     <string name="mean_temperature">Temperatura media</string>
+    <string name="settings">Ajustes</string>
+    <string name="lock_app">Bloquear la aplicación</string>
+    <string name="lock_info">Huella, rostro o código del teléfono, tras un minuto de ausencia. Las notificaciones y el widget siguen visibles.</string>
+    <string name="lock_unavailable">Configura primero un bloqueo de pantalla en este teléfono.</string>
+    <string name="locked">Aplicación bloqueada</string>
+    <string name="unlock">Desbloquear</string>
+    <string name="unlock_title">Desbloquear Rika Firenet</string>
 </resources>

@@ -182,4 +182,11 @@
     <string name="wood_per_day">Brænde pr. dag</string>
     <string name="target_dashed">Mål</string>
     <string name="mean_temperature">Gennemsnitstemperatur</string>
+    <string name="settings">Indstillinger</string>
+    <string name="lock_app">Lås appen</string>
+    <string name="lock_info">Fingeraftryk, ansigt eller telefonens kode efter et minuts fravær. Notifikationer og widgetten forbliver synlige.</string>
+    <string name="lock_unavailable">Indstil først en skærmlås på denne telefon.</string>
+    <string name="locked">Appen er låst</string>
+    <string name="unlock">Lås op</string>
+    <string name="unlock_title">Lås Rika Firenet op</string>
 </resources>
