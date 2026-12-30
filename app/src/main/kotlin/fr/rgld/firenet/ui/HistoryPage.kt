@@ -106,7 +106,8 @@ fun HistoryPage(load: suspend (from: Long) -> List<Reading>) {
         }
     }
     val data = shown ?: return
-    if (data.readings.size < 2) {
+    // One day has a single mean, but its use can already be shown.
+    if (data.readings.size < if (data.means) 1 else 2) {
         Section {
             Text(stringResource(R.string.history_empty), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.history_info), color = MaterialTheme.colorScheme.onSurfaceVariant)
