@@ -7,7 +7,10 @@ Unofficial native Android app (Kotlin + Jetpack Compose) to control and monitor 
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/R-Gld/android-RikaFirenetUnofficial/releases).
+Download the APK from the [releases](https://github.com/R-Gld/android-RikaFirenetUnofficial/releases).
+
+**Coming from the Flutter app?** This is a separate app, not an update: install it, log in, then
+uninstall the old one. Settings and history are not carried over.
 
 ## Development
 

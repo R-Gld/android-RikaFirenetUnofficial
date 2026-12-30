@@ -43,8 +43,8 @@ jobs:
     permissions:
       contents: write
     env:
-      # Certificate of the published Flutter app: Android refuses an update signed with another one.
-      CERTIFICATE_SHA256: 9b77308ecdc72b72f34ee9dfdd9055517554abee237fa8309c880294611e591f
+      # Certificate of the release key: Android refuses an update signed with another one.
+      CERTIFICATE_SHA256: 90e2b6d457c4b4b8ec9952e99dd51a5a8f7f749bf5f2d7075d194b9baea6340a
     steps:
       - uses: actions/checkout@v7
       # No Gradle cache: what gets published is built from scratch.
@@ -72,8 +72,8 @@ jobs:
         run: |
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | tee certs.txt
-          if ! grep -q "$CERTIFICATE_SHA256" certs.txt; then
-            echo "::error::Signed with another key than the published app: users could not update"
+          if ! grep -q "certificate SHA-256 digest: ${CERTIFICATE_SHA256:?}$" certs.txt; then
+            echo "::error::Not signed with the release key: users could not update"
             exit 1
           fi
           cp app/build/outputs/apk/release/app-release.apk "rika-firenet-$GITHUB_REF_NAME.apk"

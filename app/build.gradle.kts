@@ -22,8 +22,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        // Same id as the Flutter app, so that a release signed with the same key can replace it.
-        applicationId = "fr.Rgld_.firenet_unofficial"
+        applicationId = "fr.rgld.firenet"
         minSdk = 24
         targetSdk = 36
         versionCode = versionCodeOf(appVersion)
