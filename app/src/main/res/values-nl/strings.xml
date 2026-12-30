@@ -51,4 +51,8 @@
     <string name="server_error">Onverwacht antwoord van Rika Firenet</string>
     <string name="not_confirmed">De wijziging is verzonden, maar niet bevestigd door Rika Firenet</string>
     <string name="back">Terug</string>
+    <string name="increase">Verhogen</string>
+    <string name="decrease">Verlagen</string>
+    <string name="target_short">Doel %1$s</string>
+    <string name="power_short">Vermogen %1$s</string>
 </resources>

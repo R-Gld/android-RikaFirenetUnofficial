@@ -51,4 +51,8 @@
     <string name="server_error">Respuesta inesperada de Rika Firenet</string>
     <string name="not_confirmed">El cambio se ha enviado, pero Rika Firenet no lo ha confirmado</string>
     <string name="back">Atrás</string>
+    <string name="increase">Aumentar</string>
+    <string name="decrease">Disminuir</string>
+    <string name="target_short">Objetivo %1$s</string>
+    <string name="power_short">Potencia %1$s</string>
 </resources>

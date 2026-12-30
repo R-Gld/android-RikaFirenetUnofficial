@@ -57,6 +57,8 @@ class StoveListViewModel(private val account: Account) : ViewModel() {
     data class State(
         val loading: Boolean = true,
         val stoves: List<Stove> = emptyList(),
+        /** Latest reading by stove id; a stove that could not be read keeps its previous one. */
+        val readings: Map<String, StoveData> = emptyMap(),
         @param:StringRes val error: Int? = null,
     )
 
@@ -69,11 +71,33 @@ class StoveListViewModel(private val account: Account) : ViewModel() {
         _state.update { it.copy(loading = true) }
         viewModelScope.launch {
             try {
-                _state.value = State(loading = false, stoves = account.repository.stoves())
+                val stoves = account.repository.stoves()
+                _state.update { it.copy(loading = false, stoves = stoves, error = null) }
+                readStoves()
             } catch (e: FirenetException) {
                 e.log()
                 if (e.needsLogin) account.requireLogin()
                 _state.update { it.copy(loading = false, error = e.messageRes()) }
+            }
+        }
+    }
+
+    /** Keeps the readings fresh until cancelled. */
+    suspend fun poll() {
+        while (true) {
+            readStoves()
+            delay(15.seconds)
+        }
+    }
+
+    private suspend fun readStoves() {
+        for (stove in _state.value.stoves) {
+            try {
+                val data = account.repository.status(stove.id)
+                _state.update { it.copy(readings = it.readings + (stove.id to data)) }
+            } catch (e: FirenetException) {
+                e.log()
+                if (e.needsLogin) return account.requireLogin()
             }
         }
     }
@@ -86,12 +110,16 @@ class StoveListViewModel(private val account: Account) : ViewModel() {
 class StoveViewModel(private val account: Account, private val stoveId: String) : ViewModel() {
     data class State(
         val data: StoveData? = null,
-        val updating: Boolean = false,
+        /** Settings being sent, shown right away while the server confirms them. */
+        val pending: StoveControls? = null,
         /** The latest read failed: [data] may be outdated. */
         @param:StringRes val readError: Int? = null,
         /** Outcome of the latest change, when it is not a plain success. */
         @param:StringRes val notice: Int? = null,
-    )
+    ) {
+        val updating: Boolean get() = pending != null
+        val controls: StoveControls? get() = pending ?: data?.controls
+    }
 
     private val _state = MutableStateFlow(State())
     val state = _state.asStateFlow()
@@ -117,8 +145,10 @@ class StoveViewModel(private val account: Account, private val stoveId: String) 
     }
 
     fun change(change: (StoveControls) -> StoveControls) {
-        if (_state.value.updating) return
-        _state.update { it.copy(updating = true, notice = null) }
+        val current = _state.value
+        val controls = current.data?.controls ?: return
+        if (current.updating) return
+        _state.update { it.copy(pending = change(controls), notice = null) }
         viewModelScope.launch {
             try {
                 when (val result = account.repository.update(stoveId, change)) {
@@ -132,7 +162,7 @@ class StoveViewModel(private val account: Account, private val stoveId: String) 
                 if (e.needsLogin) account.requireLogin()
                 _state.update { it.copy(notice = e.messageRes()) }
             } finally {
-                _state.update { it.copy(updating = false) }
+                _state.update { it.copy(pending = null) }
             }
         }
     }

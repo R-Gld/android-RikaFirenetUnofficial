@@ -1,51 +1,58 @@
 package fr.rgld.firenet.ui
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,10 +63,16 @@ import fr.rgld.firenet.core.model.StoveControls
 import fr.rgld.firenet.core.model.StoveData
 import fr.rgld.firenet.core.model.StoveSensors
 import fr.rgld.firenet.core.model.StoveStatus
-import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 private const val MODE_COMFORT = 2
-private val MODES = listOf(R.string.manual_mode, R.string.auto_mode, R.string.comfort_mode)
+
+private enum class Mode(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
+    // In the order of the API values.
+    MANUAL(R.string.manual_mode, R.drawable.ic_mode_manual),
+    AUTO(R.string.auto_mode, R.drawable.ic_mode_auto),
+    COMFORT(R.string.comfort_mode, R.drawable.ic_mode_comfort),
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,7 +95,12 @@ fun StoveScreen(viewModel: StoveViewModel, name: String, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(name) },
+                title = {
+                    Column {
+                        Text(name, style = MaterialTheme.typography.titleLarge)
+                        state.data?.let { Connection(it) }
+                    }
+                },
                 navigationIcon = {
                     IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
                 },
@@ -91,18 +109,22 @@ fun StoveScreen(viewModel: StoveViewModel, name: String, onBack: () -> Unit) {
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            if (state.updating) LinearProgressIndicator(Modifier.fillMaxWidth())
-            val data = state.data
+            // The space is always reserved, so that nothing moves when a change is sent.
+            Box(Modifier.fillMaxWidth().height(4.dp)) {
+                if (state.updating) LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                state.readError?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-                if (data != null) {
-                    StatusCard(data)
-                    ControlCards(data.controls, enabled = data.isOnline && !state.updating, viewModel::change)
+                state.readError?.let { Alert(stringResource(it)) }
+                val data = state.data
+                val controls = state.controls
+                if (data != null && controls != null) {
+                    StoveContent(data, controls, enabled = data.isOnline && !state.updating, viewModel::change)
                 } else if (state.readError == null) {
-                    Box(Modifier.fillMaxWidth().padding(48.dp), Alignment.Center) { CircularProgressIndicator() }
+                    CircularProgressIndicator(Modifier.padding(96.dp))
                 }
             }
         }
@@ -110,123 +132,192 @@ fun StoveScreen(viewModel: StoveViewModel, name: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun StatusCard(data: StoveData) = Section {
-    val sensors = data.sensors
-    Text(statusText(sensors), style = MaterialTheme.typography.headlineSmall)
-    Text(
-        if (data.isOnline) stringResource(R.string.online)
-        else stringResource(R.string.offline_since, data.lastSeenMinutes),
-        color = if (data.isOnline) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-    )
-    Text(stringResource(R.string.current_temperature), style = MaterialTheme.typography.labelLarge)
-    Text("${sensors.inputRoomTemperature} °C", style = MaterialTheme.typography.displayMedium)
-    if (sensors.hasError) Alert(R.string.error_code, sensors.statusError)
-    if (sensors.hasWarning) Alert(R.string.warning_code, sensors.statusWarning)
-}
-
-@Composable
-private fun Alert(@StringRes label: Int, code: Int) =
-    Text("${stringResource(label)} $code", color = MaterialTheme.colorScheme.error)
-
-@Composable
-private fun ControlCards(
+private fun StoveContent(
+    data: StoveData,
     controls: StoveControls,
     enabled: Boolean,
     change: ((StoveControls) -> StoveControls) -> Unit,
 ) {
-    PowerCard(controls.onOff, enabled) { on -> change { it.copy(onOff = on) } }
+    val sensors = data.sensors
+    if (sensors.hasError) Alert("${stringResource(R.string.error_code)} ${sensors.statusError}")
+    if (sensors.hasWarning) Alert("${stringResource(R.string.warning_code)} ${sensors.statusWarning}")
 
     val adjustable = enabled && controls.onOff
-    Section {
-        Text(stringResource(R.string.operating_mode), style = MaterialTheme.typography.titleMedium)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            MODES.forEachIndexed { mode, label ->
-                SegmentedButton(
-                    selected = controls.operatingMode == mode,
-                    onClick = { if (controls.operatingMode != mode) change { it.copy(operatingMode = mode) } },
-                    shape = SegmentedButtonDefaults.itemShape(mode, MODES.size),
-                    enabled = adjustable,
-                ) { Text(stringResource(label)) }
-            }
-        }
-    }
     if (controls.operatingMode == MODE_COMFORT) {
-        SliderCard(
-            R.string.target_temperature, "°C", controls.targetTemperature.toIntOrNull() ?: 20, 16..30, 1, adjustable,
+        Setting(
+            data, controls, R.string.target_temperature, R.string.target_short, "°",
+            controls.targetTemperature.toIntOrNull() ?: 20, 16..30, 1, sensors.roomTemperature, adjustable,
         ) { value -> change { it.copy(targetTemperature = value.toString()) } }
     } else {
-        SliderCard(R.string.heating_power, "%", controls.heatingPower, 0..100, 5, adjustable) { value ->
-            change { it.copy(heatingPower = value) }
-        }
+        Setting(
+            data, controls, R.string.heating_power, R.string.power_short, " %",
+            controls.heatingPower, 0..100, 5, null, adjustable,
+        ) { value -> change { it.copy(heatingPower = value) } }
     }
+    ModePicker(controls.operatingMode, adjustable) { mode -> change { it.copy(operatingMode = mode) } }
+    PowerButton(controls.onOff, enabled) { on -> change { it.copy(onOff = on) } }
 }
 
+/** The dial and its buttons. Quick successive taps are sent as a single change. */
 @Composable
-private fun PowerCard(on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
-    var requested by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val label = stringResource(R.string.power)
-    Section {
-        Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Text(
-                stringResource(if (on) R.string.stove_on else R.string.stove_off),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Switch(on, { requested = it }, Modifier.semantics { contentDescription = label }, enabled = enabled)
-        }
-    }
-    requested?.let { turnOn ->
-        AlertDialog(
-            onDismissRequest = { requested = null },
-            title = { Text(stringResource(if (turnOn) R.string.turn_on_stove_question else R.string.turn_off_stove_question)) },
-            text = {
-                Text(stringResource(if (turnOn) R.string.turn_on_stove_confirmation else R.string.turn_off_stove_confirmation))
-            },
-            confirmButton = {
-                TextButton({ requested = null; onChange(turnOn) }, enabled = enabled) {
-                    Text(stringResource(if (turnOn) R.string.turn_on else R.string.turn_off))
-                }
-            },
-            dismissButton = { TextButton({ requested = null }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
-}
-
-/** The value is sent only when the finger is lifted. */
-@Composable
-private fun SliderCard(
+private fun Setting(
+    data: StoveData,
+    controls: StoveControls,
     @StringRes label: Int,
+    @StringRes shortLabel: Int,
     unit: String,
     value: Int,
     range: IntRange,
     step: Int,
+    marker: Double?,
     enabled: Boolean,
-    onChange: (Int) -> Unit,
-) = Section {
-    // Follows the finger, then falls back to the reported value once the change has been handled.
-    var position by remember(value, enabled) { mutableFloatStateOf(value.toFloat()) }
-    val title = stringResource(label)
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        Text("${position.roundToInt()} $unit", style = MaterialTheme.typography.titleMedium)
+    onCommit: (Int) -> Unit,
+) {
+    var chosen by remember(value, label) { mutableIntStateOf(value) }
+    var tapped by remember(value, label) { mutableStateOf(false) }
+
+    if (tapped) {
+        LaunchedEffect(chosen) {
+            delay(900)
+            tapped = false
+            if (chosen != value) onCommit(chosen)
+        }
     }
-    Slider(
-        value = position,
-        onValueChange = { position = it },
-        onValueChangeFinished = { position.roundToInt().let { if (it != value) onChange(it) } },
-        valueRange = range.first.toFloat()..range.last.toFloat(),
-        steps = (range.last - range.first) / step - 1,
+
+    Dial(
+        value = chosen, range = range, step = step, marker = marker,
+        lit = controls.onOff && data.isOnline, burning = data.sensors.isBurning && data.isOnline,
+        enabled = enabled, label = stringResource(label),
+        onChange = { chosen = it; tapped = false },
+        onRelease = { if (chosen != value) onCommit(chosen) },
+        modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.widthIn(max = 190.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
+                if (data.sensors.isBurning) {
+                    Icon(
+                        painterResource(R.drawable.ic_flame), null,
+                        Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Text(statusText(data.sensors), style = MaterialTheme.typography.labelLarge, maxLines = 2)
+            }
+            Text(
+                roomTemperature(data.sensors),
+                fontSize = 68.sp, lineHeight = 76.sp, fontWeight = FontWeight.Light, letterSpacing = (-2).sp,
+            )
+            Text(
+                stringResource(shortLabel, "$chosen$unit"),
+                style = MaterialTheme.typography.titleMedium,
+                color = if (controls.onOff) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+
+    fun nudge(by: Int) {
+        chosen = (chosen + by).coerceIn(range)
+        tapped = true
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
+        FilledTonalIconButton({ nudge(-step) }, Modifier.size(60.dp), enabled && chosen > range.first) {
+            Icon(painterResource(R.drawable.ic_minus), stringResource(R.string.decrease))
+        }
+        FilledTonalIconButton({ nudge(step) }, Modifier.size(60.dp), enabled && chosen < range.last) {
+            Icon(painterResource(R.drawable.ic_plus), stringResource(R.string.increase))
+        }
+    }
+}
+
+@Composable
+private fun ModePicker(selected: Int, enabled: Boolean, onSelect: (Int) -> Unit) = Row(
+    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+        .background(MaterialTheme.colorScheme.surfaceContainer).padding(6.dp).selectableGroup(),
+    Arrangement.spacedBy(6.dp),
+) {
+    Mode.entries.forEach { mode ->
+        val current = mode.ordinal == selected
+        val tint = (if (current) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+            .copy(alpha = if (enabled) 1f else 0.5f)
+        Column(
+            Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
+                .then(
+                    if (current && enabled) Modifier.background(MaterialTheme.colorScheme.primaryContainer)
+                    else if (current) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    else Modifier,
+                )
+                .selectable(current, enabled, Role.RadioButton) { if (!current) onSelect(mode.ordinal) }
+                .padding(vertical = 12.dp),
+            Arrangement.spacedBy(4.dp),
+            Alignment.CenterHorizontally,
+        ) {
+            Icon(painterResource(mode.icon), null, tint = tint)
+            Text(stringResource(mode.label), color = tint, style = MaterialTheme.typography.labelLarge)
+        }
+    }
+}
+
+@Composable
+private fun PowerButton(on: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    var confirming by rememberSaveable(on) { mutableStateOf(false) }
+    Button(
+        { confirming = true },
+        Modifier.fillMaxWidth().height(60.dp),
         enabled = enabled,
-        modifier = Modifier.semantics { contentDescription = title },
+        shape = RoundedCornerShape(24.dp),
+        colors = if (on) {
+            ButtonDefaults.buttonColors(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurface)
+        } else ButtonDefaults.buttonColors(),
+    ) {
+        Icon(painterResource(R.drawable.ic_power), null)
+        Text(
+            stringResource(if (on) R.string.turn_off else R.string.turn_on),
+            Modifier.padding(start = 10.dp), style = MaterialTheme.typography.titleMedium,
+        )
+    }
+    if (confirming) {
+        AlertDialog(
+            onDismissRequest = { confirming = false },
+            title = { Text(stringResource(if (on) R.string.turn_off_stove_question else R.string.turn_on_stove_question)) },
+            text = {
+                Text(stringResource(if (on) R.string.turn_off_stove_confirmation else R.string.turn_on_stove_confirmation))
+            },
+            confirmButton = {
+                TextButton({ confirming = false; onChange(!on) }, enabled = enabled) {
+                    Text(stringResource(if (on) R.string.turn_off else R.string.turn_on))
+                }
+            },
+            dismissButton = { TextButton({ confirming = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+@Composable
+fun Alert(message: String) = Row(
+    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+        .background(MaterialTheme.colorScheme.errorContainer).padding(14.dp),
+    Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
+) {
+    Icon(painterResource(R.drawable.ic_warning), null, tint = MaterialTheme.colorScheme.onErrorContainer)
+    Text(message, color = MaterialTheme.colorScheme.onErrorContainer)
+}
+
+@Composable
+fun Connection(data: StoveData) = Row(
+    horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically,
+) {
+    val color = if (data.isOnline) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
+    Box(Modifier.size(7.dp).background(color, CircleShape))
+    Text(
+        if (data.isOnline) stringResource(R.string.online)
+        else stringResource(R.string.offline_since, data.lastSeenMinutes),
+        style = MaterialTheme.typography.labelMedium, color = color,
     )
 }
 
-@Composable
-private fun Section(content: @Composable ColumnScope.() -> Unit) = Card(Modifier.fillMaxWidth()) {
-    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
-}
+fun roomTemperature(sensors: StoveSensors) = "${sensors.inputRoomTemperature}°"
 
 @Composable
-private fun statusText(sensors: StoveSensors): String = when (sensors.status) {
+fun statusText(sensors: StoveSensors): String = when (sensors.status) {
     StoveStatus.OFF -> stringResource(R.string.status_stove_off)
     StoveStatus.STANDBY -> stringResource(R.string.status_standby)
     StoveStatus.EXTERNAL_REQUEST -> stringResource(R.string.status_external_request)

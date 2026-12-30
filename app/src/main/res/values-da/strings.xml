@@ -51,4 +51,8 @@
     <string name="server_error">Uventet svar fra Rika Firenet</string>
     <string name="not_confirmed">Ændringen er sendt, men Rika Firenet har ikke bekræftet den</string>
     <string name="back">Tilbage</string>
+    <string name="increase">Øg</string>
+    <string name="decrease">Sænk</string>
+    <string name="target_short">Mål %1$s</string>
+    <string name="power_short">Effekt %1$s</string>
 </resources>
