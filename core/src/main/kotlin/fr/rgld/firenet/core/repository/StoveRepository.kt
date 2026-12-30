@@ -108,10 +108,12 @@ class StoveRepository(
 
     /** Returns the profile as the website knows it afterwards. */
     suspend fun saveProfile(profile: Profile): ProfileForm = guarded {
-        val unanswered = unanswered { withSession { client.saveProfile(profile) } }
+        val sent = profile.toSend()
+        val unanswered = unanswered { withSession { client.saveProfile(sent) } }
         val saved = withSession { client.profile() }
-        if (unanswered != null && saved.profile != profile) throw unanswered
-        events.log("Profile saved" + if (saved.profile == profile) "" else ", but read back differently")
+        val differences = sent.differences(saved.profile)
+        if (unanswered != null && differences.isNotEmpty()) throw unanswered
+        events.log("Profile saved" + if (differences.isEmpty()) "" else ", but read back with other values for $differences")
         saved
     }
 

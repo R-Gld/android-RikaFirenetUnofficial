@@ -15,6 +15,23 @@ data class Profile(
     val city: String,
     val phone: String,
 ) {
+    /** What to send: like the website, nothing personal when the owner does not want to share it. */
+    fun toSend(): Profile = if (anonymous) {
+        copy(firstName = "", lastName = "", street = "", streetNumber = "", zip = "", city = "", phone = "")
+    } else {
+        copy(
+            firstName = firstName.trim(), lastName = lastName.trim(), street = street.trim(), streetNumber = streetNumber.trim(),
+            zip = zip.trim(), city = city.trim(), phone = phone.trim(),
+        )
+    }
+
+    /** Names of the fields that differ, without what they hold. */
+    fun differences(other: Profile): List<String> = listOf(
+        "language" to Profile::language, "country" to Profile::country, "anonymous" to Profile::anonymous,
+        "firstName" to Profile::firstName, "lastName" to Profile::lastName, "street" to Profile::street,
+        "streetNumber" to Profile::streetNumber, "zip" to Profile::zip, "city" to Profile::city, "phone" to Profile::phone,
+    ).filter { (_, field) -> field(this) != field(other) }.map { it.first }
+
     override fun toString() = "Profile(***)"
 }
 

@@ -122,7 +122,7 @@ private fun Fields(profile: Profile, languages: Map<String, String>, countries: 
     }
     Section(stringResource(R.string.personal_data)) {
         SwitchRow(stringResource(R.string.do_not_share), profile.anonymous, true) { edit { p -> p.copy(anonymous = it) } }
-        // Hidden by the website too. What they hold is still sent.
+        // Emptied when saving, as the website does.
         if (!profile.anonymous) {
             Field(R.string.first_name, profile.firstName) { edit { p -> p.copy(firstName = it) } }
             Field(R.string.last_name, profile.lastName) { edit { p -> p.copy(lastName = it) } }

@@ -2,8 +2,19 @@
 
 Unofficial native Android app (Kotlin + Jetpack Compose) to control and monitor **RIKA** stoves through Rika Firenet.
 
-> 🚧 Early development: login, stove status and main controls only. This is the native rewrite of the Flutter app
-> [RikaFirenetUnofficialApp](https://github.com/R-Gld/RikaFirenetUnofficialApp).
+It is the native rewrite of the Flutter app [RikaFirenetUnofficialApp](https://github.com/R-Gld/RikaFirenetUnofficialApp).
+
+## Features
+
+- Control: on and off, target temperature or heating power, modes, heating schedule, advanced settings
+- Notifications for faults, a stove offline, low temperature and service, even when the app stays closed for months
+- Home screen widget
+- History: temperatures, pellets and wood burnt, recorded on the phone since Firenet keeps none
+- Optional lock by fingerprint, face or the code of the phone
+- Renaming stoves and editing the account profile. Adding and removing stoves is done on the website
+- In English, French, German, Spanish, Italian, Dutch and Danish
+
+Android 8.0 or later.
 
 ## Install
 
@@ -28,7 +39,7 @@ Changes go through pull requests. Each one gets a debug APK, in the artifacts of
 ## Release
 
 ```sh
-git tag v2.0.0-alpha1 && git push origin v2.0.0-alpha1
+git tag v2.1.0 && git push origin v2.1.0
 ```
 
 The CI builds and signs the APK, then publishes the GitHub release with it. Tags are `vX.Y.Z`, or
@@ -43,7 +54,7 @@ This project is not affiliated with or endorsed by RIKA.
 
 ## Diagnosing a problem
 
-The app keeps a journal of what it did: requests, state changes of the stove, background checks, notifications, crashes. It contains no email, password, cookie or serial number, and can be shared from Notifications → Diagnostic log. With a computer connected through adb, release builds included:
+The app keeps a journal of what it did: requests, state changes of the stove, background checks, notifications, crashes. It contains no email, password, cookie or serial number, and can be shared from Settings → Diagnostic log. With a computer connected through adb, release builds included:
 
 ```sh
 adb shell content read --uri content://fr.rgld.firenet.diagnostics/report
