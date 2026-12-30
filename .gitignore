@@ -1,0 +1,17 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.cxx/
+
+# Signature : ne jamais publier
+key.properties
+*.keystore
+*.jks
+
+CLAUDE.md
+.claude/
