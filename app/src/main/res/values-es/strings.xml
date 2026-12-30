@@ -130,4 +130,25 @@
     <string name="copy_to_every_day">Copiar a todos los días</string>
     <string name="add_period">Añadir un periodo</string>
     <string name="end_before_start">El final debe ser posterior al inicio</string>
+    <string name="notifications">Notificaciones</string>
+    <string name="enable_notifications">Activar notificaciones</string>
+    <string name="test_now">Probar ahora</string>
+    <string name="permission_denied">Permiso denegado. Activa las notificaciones en la configuración de Android.</string>
+    <string name="open_settings">Abrir configuración</string>
+    <string name="notification_delay_info">Las notificaciones pueden retrasarse dependiendo de la optimización de la batería</string>
+    <string name="alert_faults">Errores y advertencias</string>
+    <string name="alert_power">Encendido y apagado de la estufa</string>
+    <string name="alert_offline">Estufa sin conexión</string>
+    <string name="alert_service">Mantenimiento próximo</string>
+    <string name="alert_cold">Habitación demasiado fría</string>
+    <string name="alert_cold_below">Avisar por debajo de</string>
+    <string name="check_every">Comprobar cada</string>
+    <string name="minutes">%1$d min</string>
+    <string name="notification_offline">Ya no está conectada a Rika Firenet</string>
+    <string name="notification_cold">Solo hay %1$s °C en la habitación</string>
+    <string name="notification_service">Mantenimiento en %1$d kg de pellets</string>
+    <string name="notification_login">Inicie sesión de nuevo para seguir recibiendo alertas</string>
+    <string name="notification_test">Las notificaciones funcionan</string>
+    <string name="channel_alerts">Alertas</string>
+    <string name="channel_activity">Actividad</string>
 </resources>
