@@ -9,6 +9,7 @@ import fr.rgld.firenet.core.model.StoveStatus
 import fr.rgld.firenet.core.repository.Credentials
 import fr.rgld.firenet.core.repository.StoveRepository
 import fr.rgld.firenet.core.repository.UpdateResult
+import java.util.Collections
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -24,6 +25,7 @@ import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import mockwebserver3.SocketEffect
 
 class StoveRepositoryTest {
     private var fixture = javaClass.getResource("/status.json")!!.readText()
@@ -38,6 +40,10 @@ class StoveRepositoryTest {
         @Volatile var expiredReply = MockResponse(code = 401)
         @Volatile var target = "21"
         @Volatile var ignoreControls = false
+        @Volatile var refuseSessions = false
+        @Volatile var loginReply: MockResponse? = null
+        @Volatile var controlsReply: MockResponse? = null
+        @Volatile var page = """<ul id="stoveList"><li><a href="/web/stove/12345"> Salon </a></li></ul>"""
         @Volatile var readsBeforeApplied = 0
         private var pending: String? = null
 
@@ -45,21 +51,20 @@ class StoveRepositoryTest {
         override fun dispatch(request: RecordedRequest): MockResponse {
             val path = request.url.encodedPath
             if (path == "/web/login") {
+                loginReply?.let { logins.incrementAndGet(); return it }
                 if (request.body!!.utf8() != "email=me%40example.org&password=secret") return MockResponse(code = 200)
                 validSession = "s${logins.incrementAndGet()}"
                 return MockResponse.Builder().code(302).addHeader("Location", "/web/summary")
                     .addHeader("Set-Cookie", "connect.sid=$validSession; Path=/; Max-Age=3600").build()
             }
-            if (request.headers["Cookie"] != "connect.sid=$validSession") return expiredReply
+            if (refuseSessions || request.headers["Cookie"] != "connect.sid=$validSession") return expiredReply
             return when {
-                path == "/web/summary" -> MockResponse(
-                    body = """<ul id="stoveList"><li><a href="/web/stove/12345"> Salon </a></li></ul>""",
-                )
+                path == "/web/summary" -> MockResponse(body = page)
                 path.endsWith("/controls") -> {
                     val form = request.body!!.utf8()
                     forms += form
                     if (!ignoreControls) pending = Regex("targetTemperature=(\\d+)").find(form)!!.groupValues[1]
-                    MockResponse(body = "OK")
+                    controlsReply ?: MockResponse(body = "OK")
                 }
                 else -> {
                     pending?.let { if (readsBeforeApplied-- <= 0) { target = it; pending = null } }
@@ -72,11 +77,18 @@ class StoveRepositoryTest {
     @BeforeTest fun start() { server.dispatcher = site; server.start() }
     @AfterTest fun stop() = server.close()
 
+    private val journal = Collections.synchronizedList(mutableListOf<String>())
+    private var now = 0L
+    private val events = object : EventLog {
+        override fun log(message: String) { journal += message }
+        override fun snapshot(name: String, content: String) { journal += "$name $content" }
+    }
+
     private fun client(storage: CookieStorage = InMemoryCookieStorage()) =
-        FirenetClient(server.url("/").toString(), storage)
+        FirenetClient(server.url("/").toString(), storage, events)
 
     private fun repository(client: FirenetClient = client(), password: String = "secret") =
-        StoveRepository(client, { Credentials("me@example.org", password) })
+        StoveRepository(client, { Credentials("me@example.org", password) }, events, clock = { now })
 
     @Test fun `lists stoves`() = runTest {
         assertEquals(listOf(Stove("12345", "Salon")), repository().stoves())
@@ -86,7 +98,7 @@ class StoveRepositoryTest {
         val data = repository().status("12345")
         assertEquals(20.4, data.sensors.roomTemperature)
         assertEquals(StoveStatus.RUNNING, data.sensors.status)
-        assertEquals(3, data.controls.roomPowerRequest)
+        assertEquals(3, data.controls?.roomPowerRequest)
         assertTrue(data.isOnline)
     }
 
@@ -138,7 +150,7 @@ class StoveRepositoryTest {
     @Test fun `update waits until the new value is reported`() = runTest {
         site.readsBeforeApplied = 2
         val result = repository().update("12345") { it.copy(targetTemperature = "23") }
-        assertEquals("23", assertIs<UpdateResult.Applied>(result).data.controls.targetTemperature)
+        assertEquals("23", assertIs<UpdateResult.Applied>(result).data.controls?.targetTemperature)
     }
 
     @Test fun `update is unconfirmed when the value never changes`() = runTest {
@@ -162,5 +174,77 @@ class StoveRepositoryTest {
         }
         assertEquals(listOf("targetTemperature"), error.fields)
         assertTrue(site.forms.isEmpty())
+    }
+
+    @Test fun `an odd value already in the stove does not prevent turning it off`() = runTest {
+        fixture = fixture.replace("\"frostProtectionTemperature\": \"5\"", "\"frostProtectionTemperature\": \"99\"")
+        repository().update("12345") { it.copy(onOff = false) }
+        assertTrue("onOff=false" in site.forms.single())
+    }
+
+    @Test fun `a change whose answer is lost is confirmed by the stove`() = runTest {
+        site.controlsReply = MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build()
+        assertIs<UpdateResult.Applied>(repository().update("12345") { it.copy(targetTemperature = "23") })
+    }
+
+    @Test fun `nothing is sent when nothing changes`() = runTest {
+        assertIs<UpdateResult.Applied>(repository().update("12345") { it.copy(targetTemperature = "21.0") })
+        assertTrue(site.forms.isEmpty())
+    }
+
+    @Test fun `a failing website is not a wrong password`() = runTest {
+        for (code in listOf(403, 404, 429, 500, 503)) {
+            site.loginReply = MockResponse(code = code)
+            assertEquals(code, assertFailsWith<FirenetException.Http> { repository().status("12345") }.code)
+        }
+    }
+
+    @Test fun `a website refusing its own sessions does not cause a storm of logins`() = runTest {
+        site.refuseSessions = true
+        val repository = repository()
+        repeat(20) { assertFailsWith<FirenetException.Http> { repository.status("12345") } }
+        assertEquals(1, site.logins.get())
+        now += 61_000
+        site.refuseSessions = false
+        site.validSession = "none"
+        repository.status("12345")
+        assertEquals(2, site.logins.get())
+    }
+
+    @Test fun `a refused password is not sent with every reading`() = runTest {
+        site.loginReply = MockResponse(code = 200)
+        val repository = repository()
+        repeat(20) { assertFailsWith<FirenetException.InvalidCredentials> { repository.status("12345") } }
+        assertEquals(1, site.logins.get())
+    }
+
+    @Test fun `every kind of broken answer is a clean error`() = runTest {
+        val repository = repository()
+        repository.stoves()
+        for (junk in listOf("", "<html>", "{}", "[1]", "null", "\u0000")) {
+            fixture = junk
+            site.page = junk
+            assertFailsWith<FirenetException.UnexpectedContent>(junk) { repository.status("12345") }
+            assertFailsWith<FirenetException.UnexpectedContent>(junk) { repository.stoves() }
+        }
+    }
+
+    @Test fun `a stove linked twice is listed once`() = runTest {
+        site.page = """<ul id="stoveList"><li><a href="/web/stove/12345">Salon</a><a href="/web/stove/12345/?x=1">Voir</a></li></ul>"""
+        assertEquals(listOf(Stove("12345", "Salon")), repository().stoves())
+    }
+
+    @Test fun `an unexpected failure never escapes as is`() = runTest {
+        val broken = StoveRepository(client(), { error("bug") }, events)
+        assertFailsWith<FirenetException.Internal> { broken.status("12345") }
+    }
+
+    @Test fun `the journal tells what happened without any secret`() = runTest {
+        repository().update("12345") { it.copy(targetTemperature = "23") }
+        val text = journal.joinToString("\n")
+        for (expected in listOf("logging in again", "/web/login: 302", "{targetTemperature=23}", "confirmed", "state 4.0 RUNNING")) {
+            assertTrue(expected in text, "$expected missing from:\n$text")
+        }
+        for (secret in listOf("me@", "me%40", "secret", "connect.sid", "12345", "Salon")) assertTrue(secret !in text, secret)
     }
 }

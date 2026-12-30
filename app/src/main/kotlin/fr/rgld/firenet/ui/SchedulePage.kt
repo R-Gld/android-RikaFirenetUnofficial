@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.rgld.firenet.R
 import fr.rgld.firenet.core.model.StoveControls
+import fr.rgld.firenet.core.model.wholeNumber
 import fr.rgld.firenet.core.model.TimeSlot
 import fr.rgld.firenet.core.model.heatingTimes
 import fr.rgld.firenet.core.model.withHeatingTimes
@@ -54,7 +55,7 @@ fun SchedulePage(controls: StoveControls, enabled: Boolean, change: ((StoveContr
             detail = stringResource(if (controls.heatingTimesActiveForComfort) R.string.active_in_comfort_mode else R.string.inactive),
         ) { on -> change { it.copy(heatingTimesActiveForComfort = on) } }
         SliderRow(
-            stringResource(R.string.setpoint_temperature), controls.setBackTemperature.toIntOrNull() ?: 16,
+            stringResource(R.string.setpoint_temperature), controls.setBackTemperature.wholeNumber() ?: 16,
             14..30, enabled, format = { "$it °C" },
         ) { value -> change { it.copy(setBackTemperature = value.toString()) } }
     }
@@ -115,9 +116,10 @@ private fun clock(minutes: Int) = "%02d:%02d".format(minutes / 60, minutes % 60)
 @Composable
 private fun SlotDialog(slot: TimeSlot?, onDismiss: () -> Unit, onChange: (TimeSlot?) -> Unit) {
     val initial = slot ?: TimeSlot(8 * 60, 18 * 60)
+    val lastMinute = initial.end.coerceAtMost(24 * 60 - 1) // the picker has no 24:00
     val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
     val start = rememberTimePickerState(initial.start / 60, initial.start % 60, is24Hour)
-    val end = rememberTimePickerState(initial.end / 60, initial.end % 60, is24Hour)
+    val end = rememberTimePickerState(lastMinute / 60, lastMinute % 60, is24Hour)
     val chosen = TimeSlot(start.hour * 60 + start.minute, end.hour * 60 + end.minute)
 
     AlertDialog(

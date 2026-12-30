@@ -1,6 +1,5 @@
 package fr.rgld.firenet
 
-import android.util.Log
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,12 +20,8 @@ import kotlinx.coroutines.launch
 private fun FirenetException.messageRes(): Int = when (this) {
     is FirenetException.InvalidCredentials, is FirenetException.SessionExpired -> R.string.login_rejected
     is FirenetException.Network -> R.string.connection_error
+    is FirenetException.Storage -> R.string.storage_error
     else -> R.string.server_error
-}
-
-/** Debug builds only: the cause can quote the server's response. */
-private fun FirenetException.log() {
-    if (BuildConfig.DEBUG) Log.w("Firenet", "$message: ${cause?.message}")
 }
 
 private val FirenetException.needsLogin
@@ -46,7 +41,6 @@ class LoginViewModel(private val account: Account) : ViewModel() {
                 account.login(Credentials(email.trim(), password))
                 State()
             } catch (e: FirenetException) {
-                e.log()
                 State(error = e.messageRes())
             }
         }
@@ -62,7 +56,7 @@ class StoveListViewModel(private val account: Account) : ViewModel() {
         @param:StringRes val error: Int? = null,
     )
 
-    private val _state = MutableStateFlow(State())
+    private val _state = MutableStateFlow(State(stoves = account.knownStoves))
     val state = _state.asStateFlow()
 
     init { refresh() }
@@ -71,11 +65,10 @@ class StoveListViewModel(private val account: Account) : ViewModel() {
         _state.update { it.copy(loading = true) }
         viewModelScope.launch {
             try {
-                val stoves = account.repository.stoves()
+                val stoves = account.stoves()
                 _state.update { it.copy(loading = false, stoves = stoves, error = null) }
                 readStoves()
             } catch (e: FirenetException) {
-                e.log()
                 if (e.needsLogin) account.requireLogin()
                 _state.update { it.copy(loading = false, error = e.messageRes()) }
             }
@@ -85,21 +78,26 @@ class StoveListViewModel(private val account: Account) : ViewModel() {
     /** Keeps the readings fresh until cancelled. */
     suspend fun poll() {
         while (true) {
-            readStoves()
-            delay(15.seconds)
+            delay(if (readStoves()) 15.seconds else 20.seconds)
         }
     }
 
-    private suspend fun readStoves() {
+    /** False when a stove could not be read. */
+    private suspend fun readStoves(): Boolean {
+        var complete = true
         for (stove in _state.value.stoves) {
             try {
                 val data = account.repository.status(stove.id)
                 _state.update { it.copy(readings = it.readings + (stove.id to data)) }
             } catch (e: FirenetException) {
-                e.log()
-                if (e.needsLogin) return account.requireLogin()
+                complete = false
+                if (e.needsLogin) {
+                    account.requireLogin()
+                    break
+                }
             }
         }
+        return complete
     }
 
     fun logout() {
@@ -124,23 +122,29 @@ class StoveViewModel(private val account: Account, private val stoveId: String) 
     private val _state = MutableStateFlow(State())
     val state = _state.asStateFlow()
 
+    /** Successive failed readings. */
+    private var failures = 0
+
     /** Reads the stove every few seconds until cancelled. */
     suspend fun poll() {
         while (true) {
             if (!_state.value.updating) read()
-            delay(5.seconds)
+            // Slows down while it fails.
+            delay((5 * (failures + 1)).coerceAtMost(20).seconds)
         }
     }
 
     private suspend fun read() {
         try {
             val data = account.repository.status(stoveId)
+            failures = 0
             // A change started meanwhile: this reading may predate it.
             _state.update { if (it.updating) it else it.copy(data = data, readError = null) }
         } catch (e: FirenetException) {
-            e.log()
             if (e.needsLogin) account.requireLogin()
-            _state.update { it.copy(readError = e.messageRes()) }
+            failures++
+            // A single failure is nothing to worry about when there is something to show.
+            _state.update { if (failures < 2 && it.data != null) it else it.copy(readError = e.messageRes()) }
         }
     }
 
@@ -158,7 +162,6 @@ class StoveViewModel(private val account: Account, private val stoveId: String) 
                         _state.update { it.copy(data = result.last ?: it.data, notice = R.string.not_confirmed) }
                 }
             } catch (e: FirenetException) {
-                e.log()
                 if (e.needsLogin) account.requireLogin()
                 _state.update { it.copy(notice = e.messageRes()) }
             } finally {

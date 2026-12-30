@@ -63,6 +63,7 @@ import fr.rgld.firenet.StoveViewModel
 import fr.rgld.firenet.core.model.StoveControls
 import fr.rgld.firenet.core.model.StoveData
 import fr.rgld.firenet.core.model.StoveSensors
+import fr.rgld.firenet.core.model.wholeNumber
 import kotlinx.coroutines.delay
 
 private const val MODE_COMFORT = 2
@@ -145,6 +146,9 @@ fun StoveScreen(
                         Page.ADVANCED -> AdvancedPage(data, controls, enabled, viewModel::change)
                         Page.DETAILS -> DetailsPage(data)
                     }
+                } else if (data != null) {
+                    Alert(stringResource(R.string.controls_unreadable))
+                    DetailsPage(data)
                 } else if (state.readError == null) {
                     CircularProgressIndicator(Modifier.padding(96.dp))
                 }
@@ -170,7 +174,7 @@ private fun StoveContent(
     if (controls.operatingMode == MODE_COMFORT) {
         Setting(
             data, controls, R.string.target_temperature, R.string.target_short, "°",
-            controls.targetTemperature.toIntOrNull() ?: 20, 16..30, 1, sensors.roomTemperature, adjustable,
+            controls.targetTemperature.wholeNumber() ?: 20, 16..30, 1, sensors.roomTemperature, adjustable,
         ) { value -> change { it.copy(targetTemperature = value.toString()) } }
     } else {
         Setting(
@@ -216,22 +220,14 @@ private fun Setting(
 
     Dial(
         value = chosen, range = range, step = step, marker = marker,
-        lit = controls.onOff && data.isOnline, burning = data.sensors.isBurning && data.isOnline,
+        lit = (controls.onOff || data.sensors.isBurning) && data.isOnline, burning = data.sensors.isBurning && data.isOnline,
         enabled = enabled, label = stringResource(label),
         onChange = { chosen = it; tapped = false },
         onRelease = { if (chosen != value) onCommit(chosen) },
         modifier = Modifier.widthIn(max = 380.dp).fillMaxWidth(),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.widthIn(max = 190.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-                if (data.sensors.isBurning) {
-                    Icon(
-                        painterResource(R.drawable.ic_flame), null,
-                        Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Text(statusText(data.sensors), style = MaterialTheme.typography.labelLarge, maxLines = 2)
-            }
+            StatusBadge(data.sensors)
             Text(
                 roomTemperature(data.sensors),
                 fontSize = 68.sp, lineHeight = 76.sp, fontWeight = FontWeight.Light, letterSpacing = (-2).sp,
@@ -344,7 +340,29 @@ fun Connection(data: StoveData) = Row(
     )
 }
 
-fun roomTemperature(sensors: StoveSensors) = "${sensors.inputRoomTemperature}°"
+fun roomTemperature(sensors: StoveSensors) = if (sensors.roomTemperature == null) "—" else "${sensors.inputRoomTemperature}°"
+
+/** What the stove is doing. Burning logs stands out from burning pellets. */
+@Composable
+private fun StatusBadge(sensors: StoveSensors) {
+    val logs = sensors.usesLogs
+    val color = if (logs) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+    Row(
+        Modifier.widthIn(max = 200.dp).then(
+            if (logs) Modifier.background(MaterialTheme.colorScheme.primaryContainer, CircleShape).padding(horizontal = 14.dp, vertical = 6.dp)
+            else Modifier,
+        ),
+        Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+    ) {
+        if (logs || sensors.isBurning) {
+            Icon(
+                painterResource(if (logs) R.drawable.ic_logs else R.drawable.ic_flame), null, Modifier.size(18.dp),
+                tint = if (logs) color else MaterialTheme.colorScheme.primary,
+            )
+        }
+        Text(statusText(sensors), color = color, style = MaterialTheme.typography.labelLarge, maxLines = 2)
+    }
+}
 
 @Composable
 fun statusText(sensors: StoveSensors): String = stringResource(sensors.status.label, sensors.statusMainState)

@@ -1,16 +1,21 @@
 package fr.rgld.firenet.core.api
 
+import fr.rgld.firenet.core.EventLog
 import fr.rgld.firenet.core.model.Stove
 import fr.rgld.firenet.core.model.StoveControls
 import fr.rgld.firenet.core.model.StoveData
+import fr.rgld.firenet.core.model.fields
+import fr.rgld.firenet.core.model.parseStatus
+import fr.rgld.firenet.core.shortId
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runInterruptible
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.FormBody
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -22,8 +27,10 @@ import org.jsoup.Jsoup
 class FirenetClient(
     baseUrl: String = "https://www.rika-firenet.com",
     cookieStorage: CookieStorage = InMemoryCookieStorage(),
+    private val events: EventLog = EventLog.None,
 ) {
     private val baseUrl: HttpUrl = baseUrl.toHttpUrl()
+    private val problems = ConcurrentHashMap<String, List<String>>()
     private val cookieJar = SessionCookieJar(this.baseUrl, cookieStorage)
 
     // Redirects are not followed: a redirect is how the site reports a login success or a missing session.
@@ -33,28 +40,39 @@ class FirenetClient(
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(10, TimeUnit.SECONDS)
         .writeTimeout(10, TimeUnit.SECONDS)
+        // The other limits restart with each byte received.
+        .callTimeout(30, TimeUnit.SECONDS)
         .build()
 
     suspend fun login(email: String, password: String) {
         val form = FormBody.Builder().add("email", email).add("password", password).build()
         val reply = send(Request.Builder().url(url("web/login")).post(form).build())
         when {
-            reply.code >= 500 || reply.code == 429 -> throw FirenetException.Http(reply.code)
-            reply.code != 302 || reply.location?.contains("/web/summary") != true ->
+            // Anything else than a page or a redirect says nothing about the password.
+            reply.code !in setOf(200, 302, 303, 400, 401) -> throw FirenetException.Http(reply.code)
+            reply.code !in 302..303 || reply.location?.contains("/web/summary") != true ->
                 throw FirenetException.InvalidCredentials()
         }
         // The website itself loads this page right after the login; it completes the session.
-        get(url("web/summary"))
+        try {
+            get(url("web/summary"))
+        } catch (_: FirenetException.SessionExpired) {
+            throw FirenetException.Http(401) // the password was accepted: the website is at fault
+        }
     }
 
     suspend fun stoves(): List<Stove> {
-        val list = Jsoup.parse(get(url("web/summary"))).getElementById("stoveList")
-            ?: throw FirenetException.UnexpectedContent()
+        val page = Jsoup.parse(get(url("web/summary")))
+        val list = page.getElementById("stoveList")
+        if (list == null) {
+            events.log("No stove list on the page titled '${page.title().take(80)}', ids: ${page.select("[id]").take(20).map { it.id() }}")
+            throw FirenetException.UnexpectedContent()
+        }
         return list.select("li a[href]").mapNotNull { link ->
-            val id = link.attr("href").substringAfterLast('/')
+            val id = link.attr("href").substringBefore('?').trimEnd('/').substringAfterLast('/')
             val name = link.text().trim()
             if (id.isEmpty() || name.isEmpty()) null else Stove(id, name)
-        }
+        }.distinctBy { it.id }.also { events.log("${it.size} stove(s) listed") }
     }
 
     suspend fun status(stoveId: String): StoveData {
@@ -63,19 +81,25 @@ class FirenetClient(
             .addQueryParameter("nocache", (System.currentTimeMillis() / 1000).toString())
             .build()
         val body = get(url)
-        return try {
-            json.decodeFromString<StoveData>(body)
+        val parsed = try {
+            parseStatus(body)
         } catch (e: SerializationException) {
+            events.log("Unreadable status, ${body.length} characters: ${e.message?.lineSequence()?.first()?.take(200)}")
             throw FirenetException.UnexpectedContent(e)
         }
+        if (problems.put(stoveId, parsed.problems) != parsed.problems && parsed.problems.isNotEmpty()) {
+            events.log("Status fields missing or changed: ${parsed.problems}")
+        }
+        events.snapshot("status ${shortId(stoveId)}", parsed.redacted)
+        return parsed.data
     }
 
     suspend fun sendControls(stoveId: String, controls: StoveControls) {
         val url = url("api/client").newBuilder().addPathSegment(stoveId).addPathSegment("controls").build()
         val form = FormBody.Builder()
-        json.encodeToJsonElement(StoveControls.serializer(), controls).jsonObject
-            .forEach { (name, value) -> form.add(name, value.jsonPrimitive.content) }
+        controls.fields().forEach { (name, value) -> form.add(name, value) }
         val body = checked(send(Request.Builder().url(url).post(form.build()).build()))
+        if (!body.contains("OK")) events.log("Controls answered: ${body.take(100)}")
         if (!body.contains("OK")) throw FirenetException.ControlsRejected()
     }
 
@@ -93,15 +117,30 @@ class FirenetClient(
 
     private class Reply(val code: Int, val location: String?, val body: String)
 
-    private suspend fun send(request: Request): Reply = try {
-        runInterruptible(Dispatchers.IO) {
-            http.newCall(request).execute().use { Reply(it.code, it.header("Location"), it.body.string()) }
+    private suspend fun send(request: Request): Reply {
+        val start = System.nanoTime()
+        fun report(outcome: String) {
+            val path = request.url.encodedPath.replace(STOVE_ID) { shortId(it.value) }
+            events.log("${request.method} $path: $outcome, ${(System.nanoTime() - start) / 1_000_000} ms")
         }
-    } catch (e: IOException) {
-        throw FirenetException.Network(e)
+        return try {
+            val reply = runInterruptible(Dispatchers.IO) {
+                http.newCall(request).execute().use { Reply(it.code, it.header("Location"), it.body.string()) }
+            }
+            // Successful readings happen every few seconds.
+            if (reply.code != 200 || request.method != "GET") report("${reply.code}")
+            reply
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive() // an interrupted request also fails, but nobody waits for it
+            report("$e")
+            // Android throws a SecurityException when it forbids the network to this app.
+            throw FirenetException.Network(e as? IOException ?: IOException(e))
+        }
     }
 
     private companion object {
-        val json = Json { ignoreUnknownKeys = true; isLenient = true }
+        val STOVE_ID = Regex("(?<=api/client/)[^/]+")
     }
 }

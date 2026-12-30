@@ -10,5 +10,9 @@ sealed class FirenetException(message: String, cause: Throwable? = null) : IOExc
     class Http(val code: Int) : FirenetException("Unexpected HTTP status $code")
     class UnexpectedContent(cause: Throwable? = null) : FirenetException("Unexpected response content", cause)
     class InvalidControls(val fields: List<String>) : FirenetException("Invalid controls: $fields")
+    /** The phone could not read or write the saved login, possibly only for now. */
+    class Storage(cause: Throwable) : FirenetException("Secure storage unavailable: $cause", cause)
+    /** A bug in this app, or an unexpected Android restriction. */
+    class Internal(cause: Throwable) : FirenetException("Unexpected failure: $cause", cause)
     class ControlsRejected : FirenetException("The server rejected the controls")
 }

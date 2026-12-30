@@ -35,9 +35,9 @@
     <string name="status_running">En fonctionnement</string>
     <string name="status_big_clean">Grand nettoyage</string>
     <string name="status_cleaning">Nettoyage</string>
-    <string name="status_burn_off">Extinction</string>
-    <string name="status_split_log_check">Vérification bûches</string>
-    <string name="status_split_log_mode">Mode bûches</string>
+    <string name="status_burn_off">Fin de combustion</string>
+    <string name="status_split_log_check">Contrôle du bois</string>
+    <string name="status_split_log_mode">Mode bois</string>
     <string name="status_unknown">État inconnu (%1$d)</string>
     <string name="login_rejected">E-mail ou mot de passe incorrect</string>
     <string name="server_error">Réponse inattendue de Rika Firenet</string>
@@ -151,4 +151,19 @@
     <string name="notification_test">Les notifications fonctionnent</string>
     <string name="channel_alerts">Alertes</string>
     <string name="channel_activity">Activité</string>
+    <string name="reliability">Fiabilité</string>
+    <string name="last_check">Dernière vérification : %1$s</string>
+    <string name="never_checked">Aucune vérification pour l’instant</string>
+    <string name="checks_failing">Les %1$d dernières vérifications ont échoué</string>
+    <string name="battery_restricted">Android peut ralentir puis arrêter les vérifications pour économiser la batterie.</string>
+    <string name="paused_when_unused">Android met l’app en pause si vous ne l’ouvrez pas pendant quelques mois.</string>
+    <string name="background_allowed">Autorisée en arrière-plan, même si vous n’ouvrez pas l’app.</string>
+    <string name="fix">Corriger</string>
+    <string name="pace_info">Si vous n’ouvrez plus l’app, les vérifications s’espacent : jusqu’à une par jour, ou une par heure quand le poêle chauffe.</string>
+    <string name="notification_blind">Le poêle n’a pas pu être vérifié depuis plus d’un jour. Ouvrez l’app pour voir pourquoi.</string>
+    <string name="diagnostic_journal">Journal de diagnostic</string>
+    <string name="share">Partager</string>
+    <string name="journal_info">Ne contient ni e-mail, ni mot de passe, ni numéro de série.</string>
+    <string name="storage_error">Ce téléphone n’a pas pu enregistrer ou lire l’identifiant</string>
+    <string name="controls_unreadable">Les réglages du poêle sont illisibles : il peut être surveillé, mais pas commandé.</string>
 </resources>

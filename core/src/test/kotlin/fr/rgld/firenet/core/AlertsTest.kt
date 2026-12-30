@@ -7,14 +7,13 @@ import fr.rgld.firenet.core.alert.checkAlerts
 import fr.rgld.firenet.core.model.StoveData
 import fr.rgld.firenet.core.model.StoveSensors
 import fr.rgld.firenet.core.model.StoveStatus
+import fr.rgld.firenet.core.model.parseStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlinx.serialization.json.Json
 
 class AlertsTest {
-    private val stove = Json { ignoreUnknownKeys = true }
-        .decodeFromString<StoveData>(javaClass.getResource("/status.json")!!.readText())
+    private val stove = parseStatus(javaClass.getResource("/status.json")!!.readText()).data
         .with { copy(parameterServiceCountdownKg = 500) }
 
     private fun StoveData.with(change: StoveSensors.() -> StoveSensors) = copy(sensors = sensors.change())

@@ -1,8 +1,10 @@
 package fr.rgld.firenet.core.model
 
+private const val DAY = 24 * 60
+
 /** A heating period, in minutes since midnight. */
 data class TimeSlot(val start: Int, val end: Int) {
-    val isValid: Boolean get() = start in 0 until end && end < 24 * 60
+    val isValid: Boolean get() = start in 0 until end && end < DAY
 
     /** The API writes 8:00 to 18:30 as "08001830". */
     fun encode(): String = listOf(start / 60, start % 60, end / 60, end % 60)
@@ -15,7 +17,9 @@ data class TimeSlot(val start: Int, val end: Int) {
         fun parse(text: String): TimeSlot? {
             if (text == NONE || text.length != 8 || text.any { it !in '0'..'9' }) return null
             fun minutes(at: Int) = text.substring(at, at + 2).toInt() * 60 + text.substring(at + 2, at + 4).toInt()
-            return TimeSlot(minutes(0), minutes(4))
+            // Written by something else than this app: ignored rather than shown wrong. 24:00 does exist.
+            if (text.substring(2, 4) > "59" || text.substring(6, 8) > "59") return null
+            return TimeSlot(minutes(0), minutes(4)).takeIf { it.start < DAY && it.end <= DAY }
         }
     }
 }

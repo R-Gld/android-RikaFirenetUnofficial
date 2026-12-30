@@ -152,4 +152,19 @@
     <string name="notification_test">Notifications work</string>
     <string name="channel_alerts">Alerts</string>
     <string name="channel_activity">Activity</string>
+    <string name="reliability">Reliability</string>
+    <string name="last_check">Last check: %1$s</string>
+    <string name="never_checked">No check yet</string>
+    <string name="checks_failing">The last %1$d checks failed</string>
+    <string name="battery_restricted">Android may slow down, then stop the checks to save battery.</string>
+    <string name="paused_when_unused">Android pauses the app if you do not open it for a few months.</string>
+    <string name="background_allowed">Allowed in the background, even if you do not open the app.</string>
+    <string name="fix">Fix</string>
+    <string name="pace_info">If you stop opening the app, checks get rarer: down to once a day, or hourly while the stove heats.</string>
+    <string name="notification_blind">The stove has not been checked for more than a day. Open the app to see why.</string>
+    <string name="diagnostic_journal">Diagnostic log</string>
+    <string name="share">Share</string>
+    <string name="journal_info">Contains no email, password or serial number.</string>
+    <string name="storage_error">This phone could not store or read the login</string>
+    <string name="controls_unreadable">The settings of the stove cannot be read: it can be monitored but not controlled.</string>
 </resources>

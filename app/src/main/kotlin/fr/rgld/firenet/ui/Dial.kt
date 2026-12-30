@@ -166,9 +166,13 @@ fun Dial(
                     tint(shown), tail, START + SWEEP * shown - tail, false,
                     Offset(inset, inset), arc, style = Stroke(stroke),
                 )
-                marker?.let { drawCircle(markerColor, 4.dp.toPx(), at(fraction(it))) }
                 drawCircle(background, 17.dp.toPx(), end)
                 drawCircle(tint(shown), 13.dp.toPx(), end)
+                // Last, so that the handle never hides it. The outline keeps it visible on any colour.
+                marker?.let {
+                    drawCircle(background, 6.dp.toPx(), at(fraction(it)))
+                    drawCircle(markerColor, 4.5.dp.toPx(), at(fraction(it)))
+                }
             },
         contentAlignment = Alignment.Center,
         content = content,

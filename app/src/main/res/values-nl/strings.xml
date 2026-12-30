@@ -151,4 +151,19 @@
     <string name="notification_test">Meldingen werken</string>
     <string name="channel_alerts">Waarschuwingen</string>
     <string name="channel_activity">Activiteit</string>
+    <string name="reliability">Betrouwbaarheid</string>
+    <string name="last_check">Laatste controle: %1$s</string>
+    <string name="never_checked">Nog geen controle</string>
+    <string name="checks_failing">De laatste %1$d controles zijn mislukt</string>
+    <string name="battery_restricted">Android kan de controles vertragen en daarna stoppen om batterij te sparen.</string>
+    <string name="paused_when_unused">Android pauzeert de app als u die enkele maanden niet opent.</string>
+    <string name="background_allowed">Toegestaan op de achtergrond, ook als u de app niet opent.</string>
+    <string name="fix">Oplossen</string>
+    <string name="pace_info">Als u de app niet meer opent, wordt er minder vaak gecontroleerd: tot eens per dag, of elk uur als de kachel verwarmt.</string>
+    <string name="notification_blind">De kachel is al meer dan een dag niet gecontroleerd. Open de app om te zien waarom.</string>
+    <string name="diagnostic_journal">Diagnoselogboek</string>
+    <string name="share">Delen</string>
+    <string name="journal_info">Bevat geen e-mail, wachtwoord of serienummer.</string>
+    <string name="storage_error">Deze telefoon kon de inloggegevens niet opslaan of lezen</string>
+    <string name="controls_unreadable">De instellingen van de kachel zijn onleesbaar: hij kan worden bewaakt, maar niet bediend.</string>
 </resources>

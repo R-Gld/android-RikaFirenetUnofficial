@@ -11,10 +11,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import fr.rgld.firenet.alert.AlertCenter
 import fr.rgld.firenet.ui.AlertsScreen
 import fr.rgld.firenet.ui.FirenetTheme
 import fr.rgld.firenet.ui.HomeActions
+import fr.rgld.firenet.ui.JournalScreen
 import fr.rgld.firenet.ui.LoginScreen
 import fr.rgld.firenet.ui.StoveListScreen
 import fr.rgld.firenet.ui.StoveScreen
@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val app = application as FirenetApp
-        setContent { FirenetTheme { Root(app.account, app.alerts) } }
+        setContent { FirenetTheme { Root(app) } }
     }
 
     override fun onStart() {
@@ -34,9 +34,11 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Root(account: Account, alerts: AlertCenter) {
+private fun Root(app: FirenetApp) {
+    val account = app.account
     val session by account.session.collectAsStateWithLifecycle()
     var stoveId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showJournal by rememberSaveable { mutableStateOf(false) }
     var showAlerts by rememberSaveable { mutableStateOf(false) }
     var stoveName by rememberSaveable { mutableStateOf("") }
 
@@ -44,7 +46,8 @@ private fun Root(account: Account, alerts: AlertCenter) {
     if (current == null) {
         stoveId = null
         showAlerts = false
-        LoginScreen(viewModel { LoginViewModel(account) })
+        if (showJournal) JournalScreen(app, onBack = { showJournal = false })
+        else LoginScreen(viewModel { LoginViewModel(account) }, onJournal = { showJournal = true })
         return
     }
     // Keyed by login, so that another account never sees the previous one's stoves.
@@ -53,7 +56,8 @@ private fun Root(account: Account, alerts: AlertCenter) {
     val only = list.stoves.singleOrNull()
     val opened = stoveId
     when {
-        showAlerts -> AlertsScreen(alerts, onBack = { showAlerts = false })
+        showJournal -> JournalScreen(app, onBack = { showJournal = false })
+        showAlerts -> AlertsScreen(app.alerts, onBack = { showAlerts = false }, onJournal = { showJournal = true })
         only != null -> StoveScreen(
             viewModel(key = "stove-$current-${only.id}") { StoveViewModel(account, only.id) },
             name = only.name,
