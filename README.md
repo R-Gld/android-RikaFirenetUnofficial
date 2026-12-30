@@ -2,8 +2,37 @@
 
 Unofficial native Android app (Kotlin + Jetpack Compose) to control and monitor **RIKA** stoves through Rika Firenet.
 
-> 🚧 Early development: nothing usable yet. This is the native rewrite of the Flutter app
+> 🚧 Early development: login, stove status and main controls only. This is the native rewrite of the Flutter app
 > [RikaFirenetUnofficialApp](https://github.com/R-Gld/RikaFirenetUnofficialApp).
+
+## Install
+
+Download the APK from the [latest release](https://github.com/R-Gld/android-RikaFirenetUnofficial/releases).
+
+## Development
+
+Requires JDK 17+ and the Android SDK (platform 36).
+
+```sh
+./gradlew :core:test :app:lintDebug   # checks
+./gradlew :app:installDebug           # installs next to the released app
+```
+
+`:core` holds the Firenet client and its rules in plain Kotlin; `:app` holds the Compose UI.
+
+Changes go through pull requests. Each one gets a debug APK, in the artifacts of its CI run.
+
+## Release
+
+```sh
+git tag v2.0.0-alpha1 && git push origin v2.0.0-alpha1
+```
+
+The CI builds and signs the APK, then publishes the GitHub release with it. Tags are `vX.Y.Z`, or
+`vX.Y.Z-alphaN`, `-betaN` or `-rcN` for a pre-release. The version of the app comes from the tag.
+
+Signing uses these repository secrets: `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`,
+`SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD`.
 
 ## Disclaimer
 
