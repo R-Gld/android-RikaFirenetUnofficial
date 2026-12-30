@@ -1,5 +1,6 @@
 package fr.rgld.firenet
 
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,6 +24,11 @@ private fun FirenetException.messageRes(): Int = when (this) {
     else -> R.string.server_error
 }
 
+/** Debug builds only: the cause can quote the server's response. */
+private fun FirenetException.log() {
+    if (BuildConfig.DEBUG) Log.w("Firenet", "$message: ${cause?.message}")
+}
+
 private val FirenetException.needsLogin
     get() = this is FirenetException.InvalidCredentials || this is FirenetException.SessionExpired
 
@@ -40,6 +46,7 @@ class LoginViewModel(private val account: Account) : ViewModel() {
                 account.login(Credentials(email.trim(), password))
                 State()
             } catch (e: FirenetException) {
+                e.log()
                 State(error = e.messageRes())
             }
         }
@@ -64,6 +71,7 @@ class StoveListViewModel(private val account: Account) : ViewModel() {
             try {
                 _state.value = State(loading = false, stoves = account.repository.stoves())
             } catch (e: FirenetException) {
+                e.log()
                 if (e.needsLogin) account.requireLogin()
                 _state.update { it.copy(loading = false, error = e.messageRes()) }
             }
@@ -102,6 +110,7 @@ class StoveViewModel(private val account: Account, private val stoveId: String) 
             // A change started meanwhile: this reading may predate it.
             _state.update { if (it.updating) it else it.copy(data = data, readError = null) }
         } catch (e: FirenetException) {
+            e.log()
             if (e.needsLogin) account.requireLogin()
             _state.update { it.copy(readError = e.messageRes()) }
         }
@@ -119,6 +128,7 @@ class StoveViewModel(private val account: Account, private val stoveId: String) 
                         _state.update { it.copy(data = result.last ?: it.data, notice = R.string.not_confirmed) }
                 }
             } catch (e: FirenetException) {
+                e.log()
                 if (e.needsLogin) account.requireLogin()
                 _state.update { it.copy(notice = e.messageRes()) }
             } finally {
