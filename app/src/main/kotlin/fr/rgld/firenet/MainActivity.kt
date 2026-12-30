@@ -14,6 +14,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.rgld.firenet.alert.AlertCenter
 import fr.rgld.firenet.ui.AlertsScreen
 import fr.rgld.firenet.ui.FirenetTheme
+import fr.rgld.firenet.ui.HomeActions
 import fr.rgld.firenet.ui.LoginScreen
 import fr.rgld.firenet.ui.StoveListScreen
 import fr.rgld.firenet.ui.StoveScreen
@@ -40,26 +41,34 @@ private fun Root(account: Account, alerts: AlertCenter) {
     var stoveName by rememberSaveable { mutableStateOf("") }
 
     val current = session
+    if (current == null) {
+        stoveId = null
+        showAlerts = false
+        LoginScreen(viewModel { LoginViewModel(account) })
+        return
+    }
+    // Keyed by login, so that another account never sees the previous one's stoves.
+    val listViewModel = viewModel(key = "stoves-$current") { StoveListViewModel(account) }
+    val list by listViewModel.state.collectAsStateWithLifecycle()
+    val only = list.stoves.singleOrNull()
     val opened = stoveId
     when {
-        current == null -> {
-            stoveId = null
-            showAlerts = false
-            LoginScreen(viewModel { LoginViewModel(account) })
-        }
         showAlerts -> AlertsScreen(alerts, onBack = { showAlerts = false })
-        opened == null -> StoveListScreen(
-            // Keyed by login, so that another account never sees the previous one's stoves.
-            viewModel(key = "stoves-$current") { StoveListViewModel(account) },
+        only != null -> StoveScreen(
+            viewModel(key = "stove-$current-${only.id}") { StoveViewModel(account, only.id) },
+            name = only.name,
+            onBack = null,
+            actions = { HomeActions(onAlerts = { showAlerts = true }, onLogout = listViewModel::logout) },
+        )
+        opened != null -> StoveScreen(
+            viewModel(key = "stove-$current-$opened") { StoveViewModel(account, opened) },
+            name = stoveName,
+            onBack = { stoveId = null },
+        )
+        else -> StoveListScreen(
+            listViewModel,
             onAlerts = { showAlerts = true },
             onOpen = { stoveName = it.name; stoveId = it.id },
         )
-        else -> {
-            StoveScreen(
-                viewModel(key = "stove-$current-$opened") { StoveViewModel(account, opened) },
-                name = stoveName,
-                onBack = { stoveId = null },
-            )
-        }
     }
 }

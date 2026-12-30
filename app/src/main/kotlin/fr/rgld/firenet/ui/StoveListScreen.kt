@@ -48,7 +48,6 @@ import fr.rgld.firenet.core.model.StoveData
 @Composable
 fun StoveListScreen(viewModel: StoveListViewModel, onAlerts: () -> Unit, onOpen: (Stove) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var confirmLogout by rememberSaveable { mutableStateOf(false) }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(viewModel, lifecycle) {
@@ -59,14 +58,7 @@ fun StoveListScreen(viewModel: StoveListViewModel, onAlerts: () -> Unit, onOpen:
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.my_stoves)) },
-                actions = {
-                    IconButton(onAlerts) {
-                        Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.notifications))
-                    }
-                    IconButton({ confirmLogout = true }) {
-                        Icon(painterResource(R.drawable.ic_logout), stringResource(R.string.logout))
-                    }
-                },
+                actions = { HomeActions(onAlerts, viewModel::logout) },
             )
         },
     ) { padding ->
@@ -96,18 +88,6 @@ fun StoveListScreen(viewModel: StoveListViewModel, onAlerts: () -> Unit, onOpen:
             }
         }
     }
-
-    if (confirmLogout) {
-        AlertDialog(
-            onDismissRequest = { confirmLogout = false },
-            title = { Text(stringResource(R.string.logout)) },
-            text = { Text(stringResource(R.string.logout_confirmation)) },
-            confirmButton = {
-                TextButton({ confirmLogout = false; viewModel.logout() }) { Text(stringResource(R.string.logout)) }
-            },
-            dismissButton = { TextButton({ confirmLogout = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
 }
 
 @Composable
@@ -134,5 +114,24 @@ private fun StoveCard(stove: Stove, data: StoveData?, onClick: () -> Unit) = Car
                 style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Light,
             )
         }
+    }
+}
+
+/** Buttons of the first screen: the list, or the stove itself when there is only one. */
+@Composable
+fun HomeActions(onAlerts: () -> Unit, onLogout: () -> Unit) {
+    var confirmLogout by rememberSaveable { mutableStateOf(false) }
+    IconButton(onAlerts) { Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.notifications)) }
+    IconButton({ confirmLogout = true }) { Icon(painterResource(R.drawable.ic_logout), stringResource(R.string.logout)) }
+    if (confirmLogout) {
+        AlertDialog(
+            onDismissRequest = { confirmLogout = false },
+            title = { Text(stringResource(R.string.logout)) },
+            text = { Text(stringResource(R.string.logout_confirmation)) },
+            confirmButton = {
+                TextButton({ confirmLogout = false; onLogout() }) { Text(stringResource(R.string.logout)) }
+            },
+            dismissButton = { TextButton({ confirmLogout = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }

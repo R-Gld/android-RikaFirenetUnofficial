@@ -80,11 +80,17 @@ private enum class Page(@param:StringRes val title: Int?) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StoveScreen(viewModel: StoveViewModel, name: String, onBack: () -> Unit) {
+fun StoveScreen(
+    viewModel: StoveViewModel,
+    name: String,
+    /** Null when this is the first screen. */
+    onBack: (() -> Unit)?,
+    actions: @Composable () -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var page by rememberSaveable { mutableStateOf(Page.MAIN) }
-    val back = { if (page == Page.MAIN) onBack() else page = Page.MAIN }
-    BackHandler(onBack = back)
+    val back: (() -> Unit)? = if (page == Page.MAIN) onBack else ({ page = Page.MAIN })
+    BackHandler(enabled = back != null) { back?.invoke() }
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -109,8 +115,11 @@ fun StoveScreen(viewModel: StoveViewModel, name: String, onBack: () -> Unit) {
                     }
                 },
                 navigationIcon = {
-                    IconButton(back) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
+                    back?.let {
+                        IconButton(it) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
+                    }
                 },
+                actions = { if (page == Page.MAIN) actions() },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
