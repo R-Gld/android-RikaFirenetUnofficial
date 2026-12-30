@@ -12,7 +12,7 @@
     <string name="invalid_email">Email invalide</string>
     <string name="please_enter_password">Veuillez entrer votre mot de passe</string>
     <string name="connection_error">Erreur de connexion</string>
-    <string name="logout_confirmation">Voulez-vous vraiment vous déconnecter ?</string>
+    <string name="logout_confirmation">Voulez-vous vraiment vous déconnecter ? L’historique gardé sur ce téléphone sera supprimé.</string>
     <string name="turn_on_stove_question">Allumer le poêle ?</string>
     <string name="turn_off_stove_question">Éteindre le poêle ?</string>
     <string name="turn_on_stove_confirmation">Voulez-vous démarrer le poêle ?</string>
@@ -170,4 +170,16 @@
     <string name="refreshing">Actualisation…</string>
     <string name="widget_description">Température et état du poêle</string>
     <string name="widget_login">Se connecter</string>
+    <string name="history">Historique</string>
+    <string name="range_hours">%1$d h</string>
+    <string name="range_days">%1$d jours</string>
+    <string name="history_empty">Pas encore assez de mesures</string>
+    <string name="history_info">Rika ne garde aucun historique : celui-ci vient des mesures de l’app, de ses vérifications en arrière-plan si les notifications sont activées, et du widget.</string>
+    <string name="pellets">Granulés</string>
+    <string name="wood">Bois</string>
+    <string name="no_heating">Pas de chauffe</string>
+    <string name="pellets_per_day">Granulés par jour</string>
+    <string name="wood_per_day">Bois par jour</string>
+    <string name="target_dashed">Consigne</string>
+    <string name="mean_temperature">Température moyenne</string>
 </resources>

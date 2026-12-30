@@ -13,7 +13,7 @@
     <string name="invalid_email">Invalid email</string>
     <string name="please_enter_password">Please enter your password</string>
     <string name="connection_error">Connection error</string>
-    <string name="logout_confirmation">Do you really want to log out?</string>
+    <string name="logout_confirmation">Do you really want to log out? The history kept on this phone will be deleted.</string>
     <string name="turn_on_stove_question">Turn on the stove?</string>
     <string name="turn_off_stove_question">Turn off the stove?</string>
     <string name="turn_on_stove_confirmation">Do you want to start the stove?</string>
@@ -171,4 +171,16 @@
     <string name="refreshing">Refreshing…</string>
     <string name="widget_description">Temperature and state of the stove</string>
     <string name="widget_login">Log in</string>
+    <string name="history">History</string>
+    <string name="range_hours">%1$d h</string>
+    <string name="range_days">%1$d days</string>
+    <string name="history_empty">Not enough readings yet</string>
+    <string name="history_info">Rika keeps no history: this one is made of the readings of the app, of its background checks when notifications are on, and of the widget.</string>
+    <string name="pellets">Pellets</string>
+    <string name="wood">Wood</string>
+    <string name="no_heating">Not heating</string>
+    <string name="pellets_per_day">Pellets per day</string>
+    <string name="wood_per_day">Wood per day</string>
+    <string name="target_dashed">Target</string>
+    <string name="mean_temperature">Mean room temperature</string>
 </resources>

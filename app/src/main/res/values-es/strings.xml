@@ -12,7 +12,7 @@
     <string name="invalid_email">Correo electrónico no válido</string>
     <string name="please_enter_password">Por favor, introduce tu contraseña</string>
     <string name="connection_error">Error de conexión</string>
-    <string name="logout_confirmation">¿Realmente quieres cerrar sesión?</string>
+    <string name="logout_confirmation">¿Realmente quieres cerrar sesión? Se eliminará el historial guardado en este teléfono.</string>
     <string name="turn_on_stove_question">¿Encender la estufa?</string>
     <string name="turn_off_stove_question">¿Apagar la estufa?</string>
     <string name="turn_on_stove_confirmation">¿Quieres encender la estufa?</string>
@@ -170,4 +170,16 @@
     <string name="refreshing">Actualizando…</string>
     <string name="widget_description">Temperatura y estado de la estufa</string>
     <string name="widget_login">Iniciar sesión</string>
+    <string name="history">Historial</string>
+    <string name="range_hours">%1$d h</string>
+    <string name="range_days">%1$d días</string>
+    <string name="history_empty">Aún no hay suficientes mediciones</string>
+    <string name="history_info">Rika no guarda ningún historial: este procede de las mediciones de la aplicación, de sus comprobaciones en segundo plano si las notificaciones están activadas, y del widget.</string>
+    <string name="pellets">Pellets</string>
+    <string name="wood">Leña</string>
+    <string name="no_heating">Sin calentar</string>
+    <string name="pellets_per_day">Pellets por día</string>
+    <string name="wood_per_day">Leña por día</string>
+    <string name="target_dashed">Consigna</string>
+    <string name="mean_temperature">Temperatura media</string>
 </resources>

@@ -12,7 +12,7 @@
     <string name="invalid_email">Ungültige E-Mail</string>
     <string name="please_enter_password">Bitte geben Sie Ihr Passwort ein</string>
     <string name="connection_error">Verbindungsfehler</string>
-    <string name="logout_confirmation">Möchten Sie sich wirklich abmelden?</string>
+    <string name="logout_confirmation">Möchten Sie sich wirklich abmelden? Der auf diesem Telefon gespeicherte Verlauf wird gelöscht.</string>
     <string name="turn_on_stove_question">Ofen einschalten?</string>
     <string name="turn_off_stove_question">Ofen ausschalten?</string>
     <string name="turn_on_stove_confirmation">Möchten Sie den Ofen starten?</string>
@@ -170,4 +170,16 @@
     <string name="refreshing">Wird aktualisiert…</string>
     <string name="widget_description">Temperatur und Zustand des Ofens</string>
     <string name="widget_login">Anmelden</string>
+    <string name="history">Verlauf</string>
+    <string name="range_hours">%1$d Std.</string>
+    <string name="range_days">%1$d Tage</string>
+    <string name="history_empty">Noch nicht genug Messwerte</string>
+    <string name="history_info">Rika speichert keinen Verlauf: Dieser stammt aus den Messwerten der App, ihren Prüfungen im Hintergrund bei aktivierten Benachrichtigungen und dem Widget.</string>
+    <string name="pellets">Pellets</string>
+    <string name="wood">Holz</string>
+    <string name="no_heating">Heizt nicht</string>
+    <string name="pellets_per_day">Pellets pro Tag</string>
+    <string name="wood_per_day">Holz pro Tag</string>
+    <string name="target_dashed">Sollwert</string>
+    <string name="mean_temperature">Mittlere Raumtemperatur</string>
 </resources>

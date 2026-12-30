@@ -12,7 +12,7 @@
     <string name="invalid_email">Ugyldig e-mail</string>
     <string name="please_enter_password">Indtast venligst din adgangskode</string>
     <string name="connection_error">Forbindelsesfejl</string>
-    <string name="logout_confirmation">Vil du virkelig logge ud?</string>
+    <string name="logout_confirmation">Vil du virkelig logge ud? Historikken på denne telefon bliver slettet.</string>
     <string name="turn_on_stove_question">Tænd ovnen?</string>
     <string name="turn_off_stove_question">Sluk ovnen?</string>
     <string name="turn_on_stove_confirmation">Vil du starte ovnen?</string>
@@ -170,4 +170,16 @@
     <string name="refreshing">Opdaterer…</string>
     <string name="widget_description">Ovnens temperatur og tilstand</string>
     <string name="widget_login">Log ind</string>
+    <string name="history">Historik</string>
+    <string name="range_hours">%1$d t</string>
+    <string name="range_days">%1$d dage</string>
+    <string name="history_empty">Endnu ikke nok målinger</string>
+    <string name="history_info">Rika gemmer ingen historik: denne kommer fra appens målinger, dens tjek i baggrunden når notifikationer er slået til, og widgetten.</string>
+    <string name="pellets">Træpiller</string>
+    <string name="wood">Brænde</string>
+    <string name="no_heating">Varmer ikke</string>
+    <string name="pellets_per_day">Træpiller pr. dag</string>
+    <string name="wood_per_day">Brænde pr. dag</string>
+    <string name="target_dashed">Mål</string>
+    <string name="mean_temperature">Gennemsnitstemperatur</string>
 </resources>

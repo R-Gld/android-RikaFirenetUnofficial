@@ -76,7 +76,7 @@ private enum class Mode(@param:StringRes val label: Int, @param:DrawableRes val 
 }
 
 private enum class Page(@param:StringRes val title: Int?) {
-    MAIN(null), SCHEDULE(R.string.heating_schedule), ADVANCED(R.string.advanced_controls), DETAILS(R.string.stove_details),
+    MAIN(null), HISTORY(R.string.history), SCHEDULE(R.string.heating_schedule), ADVANCED(R.string.advanced_controls), DETAILS(R.string.stove_details),
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -138,13 +138,16 @@ fun StoveScreen(
                 state.readError?.let { Alert(stringResource(it)) }
                 val data = state.data
                 val controls = state.controls
-                if (data != null && controls != null) {
+                if (page == Page.HISTORY) {
+                    HistoryPage(viewModel::history)
+                } else if (data != null && controls != null) {
                     val enabled = data.isOnline && !state.updating
                     when (page) {
                         Page.MAIN -> StoveContent(data, controls, enabled, viewModel::change) { page = it }
                         Page.SCHEDULE -> SchedulePage(controls, enabled, viewModel::change)
                         Page.ADVANCED -> AdvancedPage(data, controls, enabled, viewModel::change)
                         Page.DETAILS -> DetailsPage(data)
+                        Page.HISTORY -> Unit // shown above, even without network
                     }
                 } else if (data != null) {
                     Alert(stringResource(R.string.controls_unreadable))
@@ -188,6 +191,7 @@ private fun StoveContent(
         R.drawable.ic_schedule, stringResource(R.string.heating_schedule),
         stringResource(if (controls.heatingTimesActiveForComfort) R.string.active_in_comfort_mode else R.string.inactive),
     ) { onOpen(Page.SCHEDULE) }
+    LinkRow(R.drawable.ic_history, stringResource(R.string.history)) { onOpen(Page.HISTORY) }
     LinkRow(R.drawable.ic_advanced, stringResource(R.string.advanced_controls)) { onOpen(Page.ADVANCED) }
     LinkRow(R.drawable.ic_info, stringResource(R.string.stove_details)) { onOpen(Page.DETAILS) }
 }

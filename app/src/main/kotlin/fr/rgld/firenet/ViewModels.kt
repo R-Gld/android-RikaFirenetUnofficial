@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.rgld.firenet.core.api.FirenetException
+import fr.rgld.firenet.core.history.Reading
 import fr.rgld.firenet.core.model.Stove
 import fr.rgld.firenet.core.model.StoveControls
 import fr.rgld.firenet.core.model.StoveData
@@ -169,6 +170,8 @@ class StoveViewModel(private val account: Account, private val stoveId: String) 
             }
         }
     }
+
+    suspend fun history(from: Long): List<Reading> = account.history.since(stoveId, from)
 
     fun noticeShown() = _state.update { it.copy(notice = null) }
 }
