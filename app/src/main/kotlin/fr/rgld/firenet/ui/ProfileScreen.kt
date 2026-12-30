@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -101,9 +102,26 @@ fun ProfileScreen(viewModel: ProfileViewModel, onBack: () -> Unit) {
                     Button(viewModel::save, Modifier.fillMaxWidth(), enabled = !state.busy && draft != form.profile) {
                         Text(stringResource(R.string.save))
                     }
+                    EraseButton(!state.busy, viewModel::erase)
                 }
             }
         }
+    }
+}
+
+/** The website has a box for this, which it does not remember: a button says better what happens. */
+@Composable
+private fun EraseButton(enabled: Boolean, onErase: () -> Unit) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton({ confirm = true }, Modifier.fillMaxWidth(), enabled) { Text(stringResource(R.string.erase_personal_data)) }
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.erase_personal_data)) },
+            text = { Text(stringResource(R.string.erase_personal_data_info)) },
+            confirmButton = { TextButton({ confirm = false; onErase() }) { Text(stringResource(R.string.erase)) } },
+            dismissButton = { TextButton({ confirm = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }
 
@@ -121,17 +139,13 @@ private fun Fields(profile: Profile, languages: Map<String, String>, countries: 
         Choice(R.string.country, profile.country, countryNames) { edit { p -> p.copy(country = it) } }
     }
     Section(stringResource(R.string.personal_data)) {
-        SwitchRow(stringResource(R.string.do_not_share), profile.anonymous, true) { edit { p -> p.copy(anonymous = it) } }
-        // Emptied when saving, as the website does.
-        if (!profile.anonymous) {
-            Field(R.string.first_name, profile.firstName) { edit { p -> p.copy(firstName = it) } }
-            Field(R.string.last_name, profile.lastName) { edit { p -> p.copy(lastName = it) } }
-            Field(R.string.street, profile.street) { edit { p -> p.copy(street = it) } }
-            Field(R.string.street_number, profile.streetNumber) { edit { p -> p.copy(streetNumber = it) } }
-            Field(R.string.zip, profile.zip) { edit { p -> p.copy(zip = it) } }
-            Field(R.string.city, profile.city) { edit { p -> p.copy(city = it) } }
-            Field(R.string.phone, profile.phone, KeyboardType.Phone) { edit { p -> p.copy(phone = it) } }
-        }
+        Field(R.string.first_name, profile.firstName) { edit { p -> p.copy(firstName = it) } }
+        Field(R.string.last_name, profile.lastName) { edit { p -> p.copy(lastName = it) } }
+        Field(R.string.street, profile.street) { edit { p -> p.copy(street = it) } }
+        Field(R.string.street_number, profile.streetNumber) { edit { p -> p.copy(streetNumber = it) } }
+        Field(R.string.zip, profile.zip) { edit { p -> p.copy(zip = it) } }
+        Field(R.string.city, profile.city) { edit { p -> p.copy(city = it) } }
+        Field(R.string.phone, profile.phone, KeyboardType.Phone) { edit { p -> p.copy(phone = it) } }
     }
 }
 

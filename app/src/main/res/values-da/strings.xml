@@ -193,7 +193,6 @@
     <string name="site_language">Sprog på Rika Firenets websted</string>
     <string name="country">Land</string>
     <string name="personal_data">Personlige oplysninger</string>
-    <string name="do_not_share">Jeg vil ikke dele mine personlige oplysninger</string>
     <string name="first_name">Fornavn</string>
     <string name="last_name">Efternavn</string>
     <string name="street">Gade</string>
@@ -207,4 +206,8 @@
     <string name="saved">Gemt</string>
     <string name="form_rejected">Webstedet afviste denne ændring</string>
     <string name="saved_differently">Gemt, men webstedet beholdt andre værdier</string>
+    <string name="erase_personal_data">Slet mine personlige oplysninger</string>
+    <string name="erase_personal_data_info">Dit navn, din adresse og dit telefonnummer slettes fra din Rika-profil. Brændeovnen fungerer som før.</string>
+    <string name="erase">Slet</string>
+    <string name="personal_data_erased">Personlige oplysninger slettet</string>
 </resources>

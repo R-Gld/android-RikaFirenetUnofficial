@@ -107,9 +107,13 @@ class StoveRepository(
     suspend fun profile(): ProfileForm = guarded { withSession { client.profile() } }
 
     /** Returns the profile as the website knows it afterwards. */
-    suspend fun saveProfile(profile: Profile): ProfileForm = guarded {
-        val sent = profile.toSend()
-        val unanswered = unanswered { withSession { client.saveProfile(sent) } }
+    suspend fun saveProfile(profile: Profile): ProfileForm = send(profile.trimmed(), anonymous = false)
+
+    /** Also tells the website that the owner does not want to share their personal data. */
+    suspend fun erasePersonalData(): ProfileForm = send(profile().profile.withoutPersonalData(), anonymous = true)
+
+    private suspend fun send(sent: Profile, anonymous: Boolean): ProfileForm = guarded {
+        val unanswered = unanswered { withSession { client.saveProfile(sent, anonymous) } }
         val saved = withSession { client.profile() }
         val differences = sent.differences(saved.profile)
         if (unanswered != null && differences.isNotEmpty()) throw unanswered

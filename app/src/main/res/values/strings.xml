@@ -194,7 +194,6 @@
     <string name="site_language">Language of the Rika Firenet website</string>
     <string name="country">Country</string>
     <string name="personal_data">Personal data</string>
-    <string name="do_not_share">I do not want to share my personal data</string>
     <string name="first_name">First name</string>
     <string name="last_name">Last name</string>
     <string name="street">Street</string>
@@ -208,4 +207,8 @@
     <string name="saved">Saved</string>
     <string name="form_rejected">The website refused this change</string>
     <string name="saved_differently">Saved, but the website kept other values</string>
+    <string name="erase_personal_data">Erase my personal data</string>
+    <string name="erase_personal_data_info">Your name, address and phone number will be erased from your Rika profile. The stove keeps working as before.</string>
+    <string name="erase">Erase</string>
+    <string name="personal_data_erased">Personal data erased</string>
 </resources>

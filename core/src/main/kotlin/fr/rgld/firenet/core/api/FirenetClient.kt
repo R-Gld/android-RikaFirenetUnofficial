@@ -125,7 +125,7 @@ class FirenetClient(
         fun field(name: String) = fields[name].orEmpty()
         return ProfileForm(
             Profile(
-                field("language"), field("country"), ANONYMOUS in fields, field("firstName"), field("lastName"),
+                field("language"), field("country"), field("firstName"), field("lastName"),
                 field("street"), field("streetNumber"), field("zip"), field("city"), field("phone"),
             ),
             languages = options("language").associate { it.`val`() to it.text() },
@@ -133,7 +133,11 @@ class FirenetClient(
         )
     }
 
-    suspend fun saveProfile(profile: Profile) {
+    /**
+     * [anonymous] is the box "I do not want to share my personal data". The website never shows it ticked again, so
+     * there is no such choice to read: ticking it, which also empties the fields there, only erases the data.
+     */
+    suspend fun saveProfile(profile: Profile, anonymous: Boolean) {
         val current = formFields(form(url("web/profile"), "profileForm"))
         val wanted = with(profile) {
             mapOf(
@@ -142,7 +146,7 @@ class FirenetClient(
             )
         }
         val fields = current - ANONYMOUS + wanted.filterKeys { it in current }
-        submit("web/profile", if (profile.anonymous) fields + (ANONYMOUS to "on") else fields)
+        submit("web/profile", if (anonymous) fields + (ANONYMOUS to "on") else fields)
     }
 
     private suspend fun form(url: HttpUrl, id: String): Element {

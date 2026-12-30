@@ -193,7 +193,6 @@
     <string name="site_language">Sprache der Website Rika Firenet</string>
     <string name="country">Land</string>
     <string name="personal_data">Persönliche Daten</string>
-    <string name="do_not_share">Ich möchte meine persönlichen Daten nicht teilen</string>
     <string name="first_name">Vorname</string>
     <string name="last_name">Nachname</string>
     <string name="street">Straße</string>
@@ -207,4 +206,8 @@
     <string name="saved">Gespeichert</string>
     <string name="form_rejected">Die Website hat diese Änderung abgelehnt</string>
     <string name="saved_differently">Gespeichert, aber die Website hat andere Werte behalten</string>
+    <string name="erase_personal_data">Meine persönlichen Daten löschen</string>
+    <string name="erase_personal_data_info">Name, Adresse und Telefonnummer werden aus dem Rika-Profil gelöscht. Der Ofen funktioniert weiter wie bisher.</string>
+    <string name="erase">Löschen</string>
+    <string name="personal_data_erased">Persönliche Daten gelöscht</string>
 </resources>
