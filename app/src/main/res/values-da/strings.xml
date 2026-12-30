@@ -151,4 +151,19 @@
     <string name="notification_test">Notifikationer virker</string>
     <string name="channel_alerts">Advarsler</string>
     <string name="channel_activity">Aktivitet</string>
+    <string name="reliability">Pålidelighed</string>
+    <string name="last_check">Seneste tjek: %1$s</string>
+    <string name="never_checked">Intet tjek endnu</string>
+    <string name="checks_failing">De seneste %1$d tjek mislykkedes</string>
+    <string name="battery_restricted">Android kan gøre tjekkene langsommere og derefter stoppe dem for at spare batteri.</string>
+    <string name="paused_when_unused">Android sætter appen på pause, hvis du ikke åbner den i nogle måneder.</string>
+    <string name="background_allowed">Tilladt i baggrunden, selv om du ikke åbner appen.</string>
+    <string name="fix">Ret</string>
+    <string name="pace_info">Hvis du holder op med at åbne appen, tjekkes der sjældnere: ned til én gang om dagen, eller hver time når ovnen varmer.</string>
+    <string name="notification_blind">Ovnen har ikke kunnet tjekkes i over et døgn. Åbn appen for at se hvorfor.</string>
+    <string name="diagnostic_journal">Diagnoselog</string>
+    <string name="share">Del</string>
+    <string name="journal_info">Indeholder hverken e-mail, adgangskode eller serienummer.</string>
+    <string name="storage_error">Telefonen kunne ikke gemme eller læse login</string>
+    <string name="controls_unreadable">Ovnens indstillinger kan ikke læses: den kan overvåges, men ikke styres.</string>
 </resources>

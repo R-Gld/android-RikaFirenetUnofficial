@@ -45,15 +45,15 @@ data class StoveControls(
     val debug3: Int,
     val debug4: Int,
 ) {
-    /** Names of the settings outside the range the stove accepts; empty when everything can be sent. */
+    /** API names of the settings outside the range the stove accepts. */
     fun invalidFields(): List<String> = buildList {
         fun check(name: String, ok: Boolean) { if (!ok) add(name) }
-        check("targetTemperature", targetTemperature.toIntOrNull() in 16..30)
-        check("setBackTemperature", setBackTemperature.toIntOrNull() in 14..30)
-        check("frostProtectionTemperature", frostProtectionTemperature.toIntOrNull() in 4..10)
-        check("temperatureOffset", temperatureOffset.toIntOrNull() in -3..3)
+        check("targetTemperature", targetTemperature.wholeNumber() in 16..30)
+        check("setBackTemperature", setBackTemperature.wholeNumber() in 14..30)
+        check("frostProtectionTemperature", frostProtectionTemperature.wholeNumber() in 4..10)
+        check("temperatureOffset", temperatureOffset.wholeNumber() in -3..3)
         check("heatingPower", heatingPower in 0..100)
-        check("roomPowerRequest", roomPowerRequest in 1..4)
+        check("RoomPowerRequest", roomPowerRequest in 1..4)
         check("operatingMode", operatingMode in 0..2)
         check("convectionFan1Level", convectionFan1Level in 0..5)
         check("convectionFan2Level", convectionFan2Level in 0..5)
@@ -61,11 +61,21 @@ data class StoveControls(
         check("convectionFan2Area", convectionFan2Area in -30..30)
     }
 
-    /** True when both hold the same user settings, whatever the revision and debug values. */
-    fun sameSettingsAs(other: StoveControls): Boolean = normalized() == other.normalized()
+    /** The settings that differ from [other], with their API names. "21" and "21.0" are the same. */
+    fun changedFrom(other: StoveControls): Map<String, String> {
+        val before = other.fields()
+        return fields().filter { (name, value) -> !sameValue(value, before[name]) }
+    }
 
-    private fun normalized() =
-        copy(revision = 0, debug0 = 0, debug1 = 0, debug2 = 0, debug3 = 0, debug4 = 0)
+    /** True when every one of the [wanted] settings is in place, whatever the others. */
+    fun has(wanted: Map<String, String>): Boolean {
+        val current = fields()
+        return wanted.all { (name, value) -> sameValue(value, current[name]) }
+    }
+
+    // Heating times are digits too, but "00000800" and "00800000" must stay different: they are, as numbers.
+    private fun sameValue(a: String, b: String?) =
+        a == b || (b != null && a.toDoubleOrNull().let { it != null && it == b.toDoubleOrNull() })
 
     private operator fun IntRange.contains(value: Int?): Boolean = value != null && value in first..last
 }

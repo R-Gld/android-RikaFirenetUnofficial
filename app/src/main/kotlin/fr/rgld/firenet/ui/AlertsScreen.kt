@@ -1,9 +1,14 @@
 package fr.rgld.firenet.ui
 
 import android.Manifest
+import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import android.text.format.DateUtils
+import androidx.annotation.StringRes
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,22 +42,27 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.rgld.firenet.R
 import fr.rgld.firenet.alert.AlertCenter
+import fr.rgld.firenet.diagnostics.BackgroundAccess
 
 private val INTERVALS = listOf(15, 30, 60)
 private const val DEFAULT_COLD = 15
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AlertsScreen(alerts: AlertCenter, onBack: () -> Unit) {
+fun AlertsScreen(alerts: AlertCenter, onBack: () -> Unit, onJournal: () -> Unit) {
     BackHandler(onBack = onBack)
     val settings by alerts.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val watch by alerts.watch.collectAsStateWithLifecycle()
+    var access by remember { mutableStateOf(BackgroundAccess(context)) }
     var allowed by remember { mutableStateOf(alerts.notifier.allowed) }
     LifecycleResumeEffect(alerts) {
+        access = BackgroundAccess(context)
         allowed = alerts.notifier.allowed // may have changed in the Android settings
         onPauseOrDispose {}
     }
@@ -88,7 +99,7 @@ fun AlertsScreen(alerts: AlertCenter, onBack: () -> Unit) {
             if (settings.enabled && !allowed) {
                 Alert(stringResource(R.string.permission_denied))
                 TextButton({
-                    context.startActivity(
+                    context.open(
                         Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
                     )
@@ -130,10 +141,54 @@ fun AlertsScreen(alerts: AlertCenter, onBack: () -> Unit) {
                         }
                     }
                 }
-                OutlinedButton(alerts.notifier::test, Modifier.fillMaxWidth(), enabled = allowed) {
+                Section(stringResource(R.string.reliability)) {
+                    val last = watch.lastSuccess
+                    Text(
+                        if (last == null) stringResource(R.string.never_checked)
+                        else stringResource(R.string.last_check, DateUtils.getRelativeTimeSpanString(last)),
+                    )
+                    if (watch.failures > 0) {
+                        Text(stringResource(R.string.checks_failing, watch.failures), color = MaterialTheme.colorScheme.error)
+                    }
+                    if (!access.unrestricted) {
+                        Fix(R.string.battery_restricted) { context.open(batteryRequest(context)) }
+                    }
+                    if (!access.keptWhenUnused) {
+                        Fix(R.string.paused_when_unused) {
+                            context.open(Intent(Intent.ACTION_AUTO_REVOKE_PERMISSIONS, "package:${context.packageName}".toUri()))
+                        }
+                    }
+                    if (access.unrestricted && access.keptWhenUnused) Text(stringResource(R.string.background_allowed))
+                    Text(
+                        stringResource(R.string.pace_info), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                OutlinedButton({ alerts.notifier.test(); alerts.checkNow() }, Modifier.fillMaxWidth(), enabled = allowed) {
                     Text(stringResource(R.string.test_now))
                 }
             }
+            LinkRow(R.drawable.ic_info, stringResource(R.string.diagnostic_journal), onClick = onJournal)
         }
+    }
+}
+
+@Composable
+private fun Fix(@StringRes problem: Int, onFix: () -> Unit) {
+    Text(stringResource(problem), color = MaterialTheme.colorScheme.error)
+    FilledTonalButton(onFix) { Text(stringResource(R.string.fix)) }
+}
+
+// The app is not on Google Play, which restricts this request, and alerts are what it is meant for.
+@SuppressLint("BatteryLife")
+private fun batteryRequest(context: Context) =
+    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:${context.packageName}".toUri())
+
+/** Some phones lack some of the Android settings screens: the page of the app always exists. */
+private fun Context.open(screen: Intent) {
+    try {
+        startActivity(screen)
+    } catch (_: ActivityNotFoundException) {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
     }
 }

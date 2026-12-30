@@ -151,4 +151,19 @@
     <string name="notification_test">Las notificaciones funcionan</string>
     <string name="channel_alerts">Alertas</string>
     <string name="channel_activity">Actividad</string>
+    <string name="reliability">Fiabilidad</string>
+    <string name="last_check">Última comprobación: %1$s</string>
+    <string name="never_checked">Ninguna comprobación todavía</string>
+    <string name="checks_failing">Las últimas %1$d comprobaciones han fallado</string>
+    <string name="battery_restricted">Android puede ralentizar y luego detener las comprobaciones para ahorrar batería.</string>
+    <string name="paused_when_unused">Android pausa la aplicación si no la abre durante unos meses.</string>
+    <string name="background_allowed">Permitida en segundo plano, aunque no abra la aplicación.</string>
+    <string name="fix">Corregir</string>
+    <string name="pace_info">Si deja de abrir la aplicación, las comprobaciones se espacian: hasta una al día, o una por hora cuando la estufa calienta.</string>
+    <string name="notification_blind">La estufa no se ha podido comprobar desde hace más de un día. Abra la aplicación para ver por qué.</string>
+    <string name="diagnostic_journal">Registro de diagnóstico</string>
+    <string name="share">Compartir</string>
+    <string name="journal_info">No contiene correo, contraseña ni número de serie.</string>
+    <string name="storage_error">Este teléfono no ha podido guardar o leer los datos de acceso</string>
+    <string name="controls_unreadable">Los ajustes de la estufa no se pueden leer: se puede vigilar, pero no controlar.</string>
 </resources>

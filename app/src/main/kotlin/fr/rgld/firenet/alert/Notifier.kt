@@ -9,20 +9,28 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import fr.rgld.firenet.MainActivity
 import fr.rgld.firenet.R
+import fr.rgld.firenet.core.EventLog
 import fr.rgld.firenet.core.alert.AlertCheck
 import fr.rgld.firenet.core.alert.StoveAlert
+import fr.rgld.firenet.core.alert.Watch
 import fr.rgld.firenet.core.model.Stove
 import fr.rgld.firenet.ui.errorText
 import fr.rgld.firenet.ui.label
 import fr.rgld.firenet.ui.warningText
 
-class Notifier(private val context: Context) {
+class Notifier(private val context: Context, private val journal: EventLog) {
     private val manager = NotificationManagerCompat.from(context)
 
-    val allowed: Boolean get() = manager.areNotificationsEnabled()
+    /** False also when only the category of the alerts was turned off in the Android settings. */
+    val allowed: Boolean
+        get() = manager.areNotificationsEnabled() &&
+            manager.getNotificationChannelCompat(ALERTS)?.importance != NotificationManagerCompat.IMPORTANCE_NONE
 
-    /** Shows the new alerts, and removes those that are over. */
-    fun update(stove: Stove, check: AlertCheck) {
+    fun status(): String = "allowed ${manager.areNotificationsEnabled()}, " +
+        manager.notificationChannelsCompat.joinToString { "${it.id} importance ${it.importance}" }
+
+    /** Shows the new alerts, and removes those that are over. False when Android did not let show them. */
+    fun update(stove: Stove, check: AlertCheck): Boolean {
         val memory = check.memory
         if (memory.error == 0) manager.cancel(stove.id, ERROR)
         if (memory.warning == 0) manager.cancel(stove.id, WARNING)
@@ -30,7 +38,7 @@ class Notifier(private val context: Context) {
         if (!memory.cold) manager.cancel(stove.id, COLD)
 
         val resources = context.resources
-        check.alerts.forEach { alert ->
+        return check.alerts.map { alert ->
             when (alert) {
                 is StoveAlert.Error -> show(stove.id, ERROR, ALERTS, stove.name, resources.errorText(alert.code))
                 is StoveAlert.Warning -> show(stove.id, WARNING, ALERTS, stove.name, resources.warningText(alert.code))
@@ -44,11 +52,16 @@ class Notifier(private val context: Context) {
                     context.getString(R.string.notification_service, alert.remainingKg),
                 )
             }
-        }
+        }.all { it }
     }
 
-    fun loginNeeded() =
-        show(null, LOGIN, ALERTS, context.getString(R.string.app_title), context.getString(R.string.notification_login))
+    /** Nobody looks after the stove any more: true once the user has been told. */
+    fun watchFailing(warning: Watch.Warning): Boolean {
+        val text = if (warning == Watch.Warning.LOGIN) R.string.notification_login else R.string.notification_blind
+        return show(null, WATCH, ALERTS, context.getString(R.string.app_title), context.getString(text))
+    }
+
+    fun watchRestored() = manager.cancel(null, WATCH)
 
     fun test() =
         show(null, TEST, ALERTS, context.getString(R.string.app_title), context.getString(R.string.notification_test))
@@ -56,9 +69,12 @@ class Notifier(private val context: Context) {
     fun cancelAll() = manager.cancelAll()
 
     @SuppressLint("MissingPermission") // checked through [allowed]
-    private fun show(stoveId: String?, id: Int, channel: String, title: String, text: String) {
-        if (!allowed) return
+    private fun show(stoveId: String?, id: Int, channel: String, title: String, text: String): Boolean {
         createChannels()
+        if (!manager.areNotificationsEnabled()) {
+            journal.log("Notification not allowed: $text")
+            return false
+        }
         val open = PendingIntent.getActivity(
             context, 0,
             Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -73,7 +89,14 @@ class Notifier(private val context: Context) {
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
-        manager.notify(stoveId, id, notification)
+        return try {
+            manager.notify(stoveId, id, notification)
+            journal.log("Notified: $text")
+            true
+        } catch (e: RuntimeException) { // the permission may have just been removed
+            journal.log("Notification failed: $e")
+            false
+        }
     }
 
     private fun createChannels() = manager.createNotificationChannelsCompat(
@@ -94,7 +117,7 @@ class Notifier(private val context: Context) {
         const val COLD = 4
         const val POWER = 5
         const val SERVICE = 6
-        const val LOGIN = 7
+        const val WATCH = 7
         const val TEST = 8
         const val EMBER = 0xFFD9480F.toInt()
     }

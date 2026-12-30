@@ -2,14 +2,17 @@ package fr.rgld.firenet
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import androidx.core.content.edit
+import fr.rgld.firenet.core.EventLog
 import fr.rgld.firenet.core.api.CookieStorage
+import fr.rgld.firenet.core.api.FirenetException
 import fr.rgld.firenet.core.repository.Credentials
 import fr.rgld.firenet.core.repository.CredentialsProvider
-import java.security.GeneralSecurityException
 import java.security.KeyStore
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -18,11 +21,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Credentials and session cookies, encrypted with a key held by the Android Keystore. */
-class SecretStore(context: Context) : CookieStorage, CredentialsProvider {
+class SecretStore(context: Context, private val journal: EventLog) : CookieStorage, CredentialsProvider {
     private val prefs = context.getSharedPreferences("secrets", Context.MODE_PRIVATE)
 
     val hasCredentials: Boolean get() = prefs.contains(EMAIL) && prefs.contains(PASSWORD)
 
+    /** Null when the user has to log in again; throws when the phone cannot read them for now. */
     override suspend fun credentials(): Credentials? = withContext(Dispatchers.IO) {
         val email = read(EMAIL)
         val password = read(PASSWORD)
@@ -36,11 +40,25 @@ class SecretStore(context: Context) : CookieStorage, CredentialsProvider {
 
     suspend fun clear() = withContext(Dispatchers.IO) { prefs.edit(commit = true) { clear() } }
 
-    override fun load(): List<String> = read(COOKIES)?.lines()?.filter { it.isNotEmpty() }.orEmpty()
+    // Cookies can always be replaced by logging in again: losing them must never stop a request.
+    private var savedCookies: List<String>? = null
 
-    override fun save(setCookieHeaders: List<String>) = write(COOKIES, setCookieHeaders.joinToString("\n"))
+    override fun load(): List<String> = try {
+        read(COOKIES)?.lines()?.filter { it.isNotEmpty() }.orEmpty()
+    } catch (_: FirenetException.Storage) {
+        emptyList()
+    }
 
-    private fun write(name: String, value: String) {
+    override fun save(setCookieHeaders: List<String>) {
+        if (setCookieHeaders == savedCookies) return
+        try {
+            write(COOKIES, setCookieHeaders.joinToString("\n"))
+            savedCookies = setCookieHeaders
+        } catch (_: FirenetException.Storage) {
+        }
+    }
+
+    private fun write(name: String, value: String) = keystore("write $name") {
         val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, key()) }
         val encrypted = cipher.iv + cipher.doFinal(value.toByteArray())
         prefs.edit { putString(name, Base64.encodeToString(encrypted, Base64.NO_WRAP)) }
@@ -48,14 +66,39 @@ class SecretStore(context: Context) : CookieStorage, CredentialsProvider {
 
     /** Null when absent, or when the key was lost: the user then simply logs in again. */
     private fun read(name: String): String? {
-        val encrypted = Base64.decode(prefs.getString(name, null) ?: return null, Base64.NO_WRAP)
-        return try {
-            val cipher = Cipher.getInstance(TRANSFORMATION)
-            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, encrypted, 0, IV_SIZE))
-            String(cipher.doFinal(encrypted, IV_SIZE, encrypted.size - IV_SIZE))
-        } catch (_: GeneralSecurityException) {
-            null
+        val stored = prefs.getString(name, null) ?: return null
+        return keystore("read $name") {
+            try {
+                val encrypted = Base64.decode(stored, Base64.NO_WRAP)
+                val cipher = Cipher.getInstance(TRANSFORMATION)
+                cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, encrypted, 0, IV_SIZE))
+                String(cipher.doFinal(encrypted, IV_SIZE, encrypted.size - IV_SIZE))
+            } catch (e: Exception) {
+                // Encrypted with another key, or damaged: trying again would not help.
+                if (e !is AEADBadTagException && e !is IllegalArgumentException && e !is IndexOutOfBoundsException) throw e
+                journal.log("Secure storage: $name is lost, $e")
+                null
+            }
         }
+    }
+
+    /** The Android Keystore sometimes fails for a moment, with all kinds of exceptions. */
+    private fun <T> keystore(action: String, block: () -> T): T {
+        var failure: Exception? = null
+        repeat(3) { attempt ->
+            if (attempt > 0) Thread.sleep(150L * attempt)
+            try {
+                return block()
+            } catch (e: KeyPermanentlyInvalidatedException) {
+                journal.log("Secure storage: key invalidated, starting over")
+                KeyStore.getInstance(PROVIDER).apply { load(null) }.deleteEntry(KEY_ALIAS)
+                failure = e
+            } catch (e: Exception) {
+                failure = e
+            }
+        }
+        journal.log("Secure storage: $action failed, $failure")
+        throw FirenetException.Storage(failure!!)
     }
 
     @Synchronized

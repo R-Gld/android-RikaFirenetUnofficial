@@ -151,4 +151,19 @@
     <string name="notification_test">Le notifiche funzionano</string>
     <string name="channel_alerts">Avvisi</string>
     <string name="channel_activity">Attività</string>
+    <string name="reliability">Affidabilità</string>
+    <string name="last_check">Ultimo controllo: %1$s</string>
+    <string name="never_checked">Ancora nessun controllo</string>
+    <string name="checks_failing">Gli ultimi %1$d controlli sono falliti</string>
+    <string name="battery_restricted">Android può rallentare e poi fermare i controlli per risparmiare batteria.</string>
+    <string name="paused_when_unused">Android sospende l’app se non la apri per qualche mese.</string>
+    <string name="background_allowed">Consentita in background, anche se non apri l’app.</string>
+    <string name="fix">Correggi</string>
+    <string name="pace_info">Se non apri più l’app, i controlli si diradano: fino a uno al giorno, o uno all’ora quando la stufa scalda.</string>
+    <string name="notification_blind">La stufa non è stata controllata da più di un giorno. Apri l’app per vedere perché.</string>
+    <string name="diagnostic_journal">Registro diagnostico</string>
+    <string name="share">Condividi</string>
+    <string name="journal_info">Non contiene e-mail, password né numero di serie.</string>
+    <string name="storage_error">Questo telefono non ha potuto salvare o leggere le credenziali</string>
+    <string name="controls_unreadable">Le impostazioni della stufa sono illeggibili: può essere sorvegliata ma non comandata.</string>
 </resources>

@@ -151,4 +151,19 @@
     <string name="notification_test">Benachrichtigungen funktionieren</string>
     <string name="channel_alerts">Warnungen</string>
     <string name="channel_activity">Aktivität</string>
+    <string name="reliability">Zuverlässigkeit</string>
+    <string name="last_check">Letzte Prüfung: %1$s</string>
+    <string name="never_checked">Noch keine Prüfung</string>
+    <string name="checks_failing">Die letzten %1$d Prüfungen sind fehlgeschlagen</string>
+    <string name="battery_restricted">Android kann die Prüfungen verlangsamen und dann stoppen, um Akku zu sparen.</string>
+    <string name="paused_when_unused">Android pausiert die App, wenn Sie sie einige Monate nicht öffnen.</string>
+    <string name="background_allowed">Im Hintergrund erlaubt, auch wenn Sie die App nicht öffnen.</string>
+    <string name="fix">Beheben</string>
+    <string name="pace_info">Wenn Sie die App nicht mehr öffnen, wird seltener geprüft: bis zu einmal täglich, oder stündlich, wenn der Ofen heizt.</string>
+    <string name="notification_blind">Der Ofen konnte seit über einem Tag nicht geprüft werden. Öffnen Sie die App, um den Grund zu sehen.</string>
+    <string name="diagnostic_journal">Diagnoseprotokoll</string>
+    <string name="share">Teilen</string>
+    <string name="journal_info">Enthält weder E-Mail noch Passwort noch Seriennummer.</string>
+    <string name="storage_error">Dieses Telefon konnte die Anmeldedaten nicht speichern oder lesen</string>
+    <string name="controls_unreadable">Die Einstellungen des Ofens sind nicht lesbar: Er kann überwacht, aber nicht gesteuert werden.</string>
 </resources>

@@ -41,6 +41,16 @@ Signing uses these repository secrets: `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE
 
 This project is not affiliated with or endorsed by RIKA.
 
+## Diagnosing a problem
+
+The app keeps a journal of what it did: requests, state changes of the stove, background checks, notifications, crashes. It contains no email, password, cookie or serial number, and can be shared from Notifications → Diagnostic log. With a computer connected through adb, release builds included:
+
+```sh
+adb shell content read --uri content://fr.rgld.firenet.diagnostics/report
+```
+
+Debug builds use `fr.rgld.firenet.debug.diagnostics`.
+
 ## License
 
 [MIT](LICENSE)

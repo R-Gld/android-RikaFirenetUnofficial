@@ -1,25 +1,57 @@
 package fr.rgld.firenet
 
 import android.app.Application
+import android.content.Context
+import android.os.SystemClock
+import androidx.core.content.edit
 import fr.rgld.firenet.alert.AlertCenter
 import fr.rgld.firenet.core.api.FirenetClient
+import fr.rgld.firenet.core.api.FirenetException
+import fr.rgld.firenet.core.model.Stove
 import fr.rgld.firenet.core.repository.Credentials
 import fr.rgld.firenet.core.repository.StoveRepository
+import fr.rgld.firenet.diagnostics.Journal
+import fr.rgld.firenet.diagnostics.recordCrashes
+import fr.rgld.firenet.diagnostics.recordPastExits
+import java.io.File
+import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
 class FirenetApp : Application() {
-    val alerts by lazy { AlertCenter(this) }
-    val account by lazy { Account(SecretStore(this), alerts) }
+    val journal by lazy { Journal(File(filesDir, "journal")) }
+    val alerts by lazy { AlertCenter(this, journal) }
+    val account by lazy { Account(this, SecretStore(this, journal), alerts, journal) }
+
+    override fun onCreate() {
+        super.onCreate()
+        recordCrashes(journal)
+        journal.log("Started ${BuildConfig.VERSION_NAME}")
+        thread(name = "startup") {
+            try {
+                recordPastExits(this, journal)
+                alerts.ensureScheduled()
+            } catch (e: Exception) {
+                journal.log("Startup: $e")
+            }
+        }
+    }
 }
 
 /** The signed-in account. */
-class Account(private val secrets: SecretStore, private val alerts: AlertCenter) {
-    private val client = FirenetClient(BuildConfig.FIRENET_URL, secrets)
-    val repository = StoveRepository(client, secrets)
+class Account(
+    context: Context,
+    private val secrets: SecretStore,
+    private val alerts: AlertCenter,
+    private val journal: Journal,
+) {
+    private val prefs = context.getSharedPreferences("stoves", Context.MODE_PRIVATE)
+    private val client = FirenetClient(BuildConfig.FIRENET_URL, secrets, journal)
+    val repository = StoveRepository(client, secrets, journal, clock = SystemClock::elapsedRealtime)
 
     private var sessions = 0
     private val _session = MutableStateFlow(if (secrets.hasCredentials) 0 else null)
@@ -29,23 +61,46 @@ class Account(private val secrets: SecretStore, private val alerts: AlertCenter)
     /** A number identifying the current login, or null when the login screen is needed. */
     val session: StateFlow<Int?> = _session.asStateFlow()
 
+    /** The stoves last listed: they show at once, and are still watched if the website's list page changes. */
+    val knownStoves: List<Stove>
+        get() = prefs.all.entries.mapNotNull { (id, name) -> (name as? String)?.let { Stove(id, it) } }.sortedBy { it.name }
+
+    /** Falls back on the known stoves for any reason that does not prevent reading them. */
+    suspend fun stoves(): List<Stove> {
+        val known = knownStoves
+        val listed = try {
+            repository.stoves()
+        } catch (e: FirenetException) {
+            if (known.isEmpty() || !(e is FirenetException.UnexpectedContent || e is FirenetException.Http)) throw e
+            return known
+        }
+        if (listed.isNotEmpty() && listed.toSet() != known.toSet()) {
+            prefs.edit { clear(); listed.forEach { putString(it.id, it.name) } }
+        }
+        return listed
+    }
+
     suspend fun login(credentials: Credentials) {
         withContext(Dispatchers.IO) { client.clearSession() }
         client.login(credentials.email, credentials.password)
         secrets.saveCredentials(credentials)
+        journal.log("Logged in")
         _session.value = ++sessions
         alerts.resume()
     }
 
-    suspend fun logout() {
+    suspend fun logout() = withContext(NonCancellable) {
+        journal.log("Logged out")
         _session.value = null
         alerts.forget()
         withContext(Dispatchers.IO) { client.clearSession() }
         secrets.clear()
+        prefs.edit { clear() }
     }
 
     /** The saved login no longer works. It is kept, in case the refusal was temporary. */
     fun requireLogin() {
+        journal.log("Asking to log in again")
         _session.value = null
     }
 }

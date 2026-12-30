@@ -21,14 +21,16 @@ fun DetailsPage(data: StoveData) {
         ValueRow(stringResource(R.string.door), stringResource(if (doorOpen) R.string.open else R.string.closed), doorOpen)
         ValueRow(stringResource(R.string.cover), stringResource(if (lidOpen) R.string.open else R.string.closed), lidOpen)
         val safe = sensors.inputUpperTemperatureLimiter
-        ValueRow(
-            stringResource(R.string.temperature_limiter),
-            stringResource(if (safe) R.string.internal_temperature_ok else R.string.overheating), !safe,
-        )
-        ValueRow(stringResource(R.string.wifi_signal), "${sensors.statusWifiStrength} dBm", sensors.statusWifiStrength < -80)
+        safe?.let {
+            ValueRow(
+                stringResource(R.string.temperature_limiter),
+                stringResource(if (it) R.string.internal_temperature_ok else R.string.overheating), !it,
+            )
+        }
+        sensors.statusWifiStrength?.let { ValueRow(stringResource(R.string.wifi_signal), "$it dBm", it < -80) }
     }
     Section(stringResource(R.string.sensor_information)) {
-        ValueRow(stringResource(R.string.ambient_temperature), "${sensors.inputRoomTemperature} °C")
+        ValueRow(stringResource(R.string.ambient_temperature), sensors.roomTemperature?.let { "$it °C" } ?: "—")
         ValueRow(stringResource(R.string.flame_temperature), "${sensors.inputFlameTemperature} °C")
         ValueRow(stringResource(R.string.board_temperature), "${sensors.inputBoardTemperature} °C")
         if (sensors.hasOven) ValueRow(stringResource(R.string.oven_temperature), "${sensors.inputBakeTemperature} °C")
@@ -59,11 +61,9 @@ fun DetailsPage(data: StoveData) {
         ValueRow(stringResource(R.string.on_off_cycles), "${sensors.parameterOnOffCycleCount}")
         ValueRow(stringResource(R.string.ignition_count), "${sensors.parameterIgnitionCount}")
         ValueRow(stringResource(R.string.total_consumption), "${sensors.parameterFeedRateTotal} kg")
-        ValueRow(
-            stringResource(R.string.before_maintenance),
-            "${sensors.parameterServiceCountdownKg} kg · ${sensors.parameterServiceCountdownTime} h",
-            sensors.parameterServiceCountdownKg < 50,
-        )
+        sensors.parameterServiceCountdownKg?.let {
+            ValueRow(stringResource(R.string.before_maintenance), "$it kg · ${sensors.parameterServiceCountdownTime} h", it < 50)
+        }
     }
     Section(stringResource(R.string.system_information)) {
         data.stoveType?.let { ValueRow(stringResource(R.string.model), it) }

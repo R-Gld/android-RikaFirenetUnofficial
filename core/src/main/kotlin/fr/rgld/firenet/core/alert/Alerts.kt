@@ -78,7 +78,7 @@ fun checkAlerts(previous: StoveMemory?, data: StoveData, settings: AlertSettings
         heating = isHeating(sensors.status) ?: previous?.heating,
         offline = false,
         cold = cold,
-        serviceDue = sensors.parameterServiceCountdownKg < SERVICE_KG,
+        serviceDue = sensors.parameterServiceCountdownKg?.let { it < SERVICE_KG } ?: (previous?.serviceDue == true),
     )
     if (previous == null) return AlertCheck(current, emptyList())
 
@@ -87,9 +87,8 @@ fun checkAlerts(previous: StoveMemory?, data: StoveData, settings: AlertSettings
         if (settings.faults && current.warning != 0 && current.warning != previous.warning) add(StoveAlert.Warning(current.warning))
         if (settings.power && previous.heating != null && current.heating != previous.heating) add(StoveAlert.Power(sensors.status))
         if (cold && !previous.cold && temperature != null) add(StoveAlert.Cold(temperature))
-        if (settings.service && current.serviceDue && !previous.serviceDue) {
-            add(StoveAlert.Service(sensors.parameterServiceCountdownKg))
-        }
+        val remaining = sensors.parameterServiceCountdownKg
+        if (settings.service && current.serviceDue && !previous.serviceDue && remaining != null) add(StoveAlert.Service(remaining))
     }
     return AlertCheck(current, alerts)
 }
@@ -104,9 +103,9 @@ private fun isHeating(status: StoveStatus): Boolean? = when (status) {
 private const val OFFLINE_MINUTES = 10
 private const val SERVICE_KG = 50
 
-private val json = Json { ignoreUnknownKeys = true }
+internal val json = Json { ignoreUnknownKeys = true }
 
-private fun <T> decode(text: String?, serializer: kotlinx.serialization.KSerializer<T>): T? = try {
+internal fun <T> decode(text: String?, serializer: kotlinx.serialization.KSerializer<T>): T? = try {
     text?.let { json.decodeFromString(serializer, it) }
 } catch (_: SerializationException) {
     null

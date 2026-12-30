@@ -98,7 +98,7 @@ private fun StoveCard(stove: Stove, data: StoveData?, onClick: () -> Unit) = Car
     Row(Modifier.padding(20.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
         val burning = data != null && data.isOnline && data.sensors.isBurning
         Icon(
-            painterResource(R.drawable.ic_flame), null, Modifier.size(32.dp),
+            painterResource(if (data?.sensors?.usesLogs == true) R.drawable.ic_logs else R.drawable.ic_flame), null, Modifier.size(32.dp),
             tint = if (burning) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
         )
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
