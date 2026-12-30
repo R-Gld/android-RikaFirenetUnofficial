@@ -4,6 +4,27 @@ Unofficial native Android app (Kotlin + Jetpack Compose) to control and monitor 
 
 It is the native rewrite of the Flutter app [RikaFirenetUnofficialApp](https://github.com/R-Gld/RikaFirenetUnofficialApp).
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/stove-dark.png">
+    <img src="docs/screenshots/stove-light.png" alt="Stove: room temperature, target, modes and power" width="30%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.png">
+    <img src="docs/screenshots/history-light.png" alt="History of the last 24 hours: room and flame temperatures, pellets and wood" width="30%">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/consumption-dark.png">
+    <img src="docs/screenshots/consumption-light.png" alt="Pellets and wood burnt per day over 30 days" width="30%">
+  </picture>
+</p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/widget-dark.png">
+    <img src="docs/screenshots/widget-light.png" alt="Home screen widget" width="45%">
+  </picture>
+</p>
+
 ## Features
 
 - Control: on and off, target temperature or heating power, modes, heating schedule, advanced settings
