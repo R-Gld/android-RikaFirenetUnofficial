@@ -12,7 +12,7 @@
     <string name="invalid_email">Email non valida</string>
     <string name="please_enter_password">Inserisci la tua password</string>
     <string name="connection_error">Errore di connessione</string>
-    <string name="logout_confirmation">Vuoi davvero uscire?</string>
+    <string name="logout_confirmation">Vuoi davvero uscire? La cronologia conservata su questo telefono verrà eliminata.</string>
     <string name="turn_on_stove_question">Accendere la stufa?</string>
     <string name="turn_off_stove_question">Spegnere la stufa?</string>
     <string name="turn_on_stove_confirmation">Vuoi accendere la stufa?</string>
@@ -170,4 +170,16 @@
     <string name="refreshing">Aggiornamento…</string>
     <string name="widget_description">Temperatura e stato della stufa</string>
     <string name="widget_login">Accedi</string>
+    <string name="history">Cronologia</string>
+    <string name="range_hours">%1$d h</string>
+    <string name="range_days">%1$d giorni</string>
+    <string name="history_empty">Non ci sono ancora abbastanza misure</string>
+    <string name="history_info">Rika non conserva alcuna cronologia: questa proviene dalle misure dell’app, dai suoi controlli in background se le notifiche sono attive e dal widget.</string>
+    <string name="pellets">Pellet</string>
+    <string name="wood">Legna</string>
+    <string name="no_heating">Non scalda</string>
+    <string name="pellets_per_day">Pellet al giorno</string>
+    <string name="wood_per_day">Legna al giorno</string>
+    <string name="target_dashed">Obiettivo</string>
+    <string name="mean_temperature">Temperatura media</string>
 </resources>

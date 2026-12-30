@@ -12,7 +12,7 @@
     <string name="invalid_email">Ongeldig e-mailadres</string>
     <string name="please_enter_password">Voer uw wachtwoord in</string>
     <string name="connection_error">Verbindingsfout</string>
-    <string name="logout_confirmation">Wilt u echt uitloggen?</string>
+    <string name="logout_confirmation">Wilt u echt uitloggen? De geschiedenis op deze telefoon wordt verwijderd.</string>
     <string name="turn_on_stove_question">Kachel inschakelen?</string>
     <string name="turn_off_stove_question">Kachel uitschakelen?</string>
     <string name="turn_on_stove_confirmation">Wilt u de kachel starten?</string>
@@ -170,4 +170,16 @@
     <string name="refreshing">Vernieuwen…</string>
     <string name="widget_description">Temperatuur en toestand van de kachel</string>
     <string name="widget_login">Inloggen</string>
+    <string name="history">Geschiedenis</string>
+    <string name="range_hours">%1$d u</string>
+    <string name="range_days">%1$d dagen</string>
+    <string name="history_empty">Nog niet genoeg metingen</string>
+    <string name="history_info">Rika bewaart geen geschiedenis: deze komt van de metingen van de app, van de controles op de achtergrond als meldingen aan staan, en van de widget.</string>
+    <string name="pellets">Pellets</string>
+    <string name="wood">Hout</string>
+    <string name="no_heating">Verwarmt niet</string>
+    <string name="pellets_per_day">Pellets per dag</string>
+    <string name="wood_per_day">Hout per dag</string>
+    <string name="target_dashed">Doel</string>
+    <string name="mean_temperature">Gemiddelde temperatuur</string>
 </resources>
