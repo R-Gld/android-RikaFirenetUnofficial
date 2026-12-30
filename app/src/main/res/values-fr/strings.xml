@@ -35,9 +35,9 @@
     <string name="status_running">En fonctionnement</string>
     <string name="status_big_clean">Grand nettoyage</string>
     <string name="status_cleaning">Nettoyage</string>
-    <string name="status_burn_off">Extinction</string>
-    <string name="status_split_log_check">Vérification bûches</string>
-    <string name="status_split_log_mode">Mode bûches</string>
+    <string name="status_burn_off">Fin de combustion</string>
+    <string name="status_split_log_check">Contrôle du bois</string>
+    <string name="status_split_log_mode">Mode bois</string>
     <string name="status_unknown">État inconnu (%1$d)</string>
     <string name="login_rejected">E-mail ou mot de passe incorrect</string>
     <string name="server_error">Réponse inattendue de Rika Firenet</string>

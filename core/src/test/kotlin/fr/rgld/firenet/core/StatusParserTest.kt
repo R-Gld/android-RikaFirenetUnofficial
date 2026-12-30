@@ -79,6 +79,11 @@ class StatusParserTest {
         assertEquals(listOf(null, null, null, 20.5, -3.0), listOf("1024", "NaN", "", "20,5", "-3").map(::room))
     }
 
+    @Test fun `online has the same limit as the website`() {
+        fun online(minutes: Int) = parseStatus(JsonObject(root + ("lastSeenMinutes" to JsonPrimitive(minutes))).toString()).data.isOnline
+        assertEquals(listOf(true, true, false), listOf(0, 1, 2).map(::online))
+    }
+
     @Test fun `burning logs is burning`() {
         fun state(value: Int) = parseStatus(section("sensors") { it + ("statusMainState" to JsonPrimitive(value)) }).data.sensors
         assertTrue(state(20).isBurning && state(20).usesLogs)

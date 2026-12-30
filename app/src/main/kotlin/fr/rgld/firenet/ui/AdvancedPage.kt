@@ -42,14 +42,15 @@ fun AdvancedPage(
             -3..3, enabled, format = { "${signed(it)} °C" },
         ) { value -> change { it.copy(temperatureOffset = value.toString()) } }
     }
-    Section(stringResource(R.string.convection_fans)) {
-        FanRows(
+    val features = data.stoveFeatures
+    if (features.multiAir1 || features.multiAir2) Section(stringResource(R.string.convection_fans)) {
+        if (features.multiAir1) FanRows(
             1, controls.convectionFan1Active, controls.convectionFan1Level, controls.convectionFan1Area, enabled, signed,
             onActive = { on -> change { it.copy(convectionFan1Active = on) } },
             onLevel = { value -> change { it.copy(convectionFan1Level = value) } },
             onArea = { value -> change { it.copy(convectionFan1Area = value) } },
         )
-        FanRows(
+        if (features.multiAir2) FanRows(
             2, controls.convectionFan2Active, controls.convectionFan2Level, controls.convectionFan2Area, enabled, signed,
             onActive = { on -> change { it.copy(convectionFan2Active = on) } },
             onLevel = { value -> change { it.copy(convectionFan2Level = value) } },

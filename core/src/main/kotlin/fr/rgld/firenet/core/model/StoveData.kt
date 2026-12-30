@@ -14,5 +14,6 @@ data class StoveData(
     val stoveType: String? = null,
     val oem: String? = null,
 ) {
-    val isOnline: Boolean get() = lastSeenMinutes <= 0
+    /** Same limit as the website. */
+    val isOnline: Boolean get() = lastSeenMinutes < 2
 }
