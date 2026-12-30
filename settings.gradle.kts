@@ -7,3 +7,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "android-RikaFirenetUnofficial"
 include(":core")
+include(":app")
