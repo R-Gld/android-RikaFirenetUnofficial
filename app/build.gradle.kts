@@ -23,7 +23,7 @@ android {
 
     defaultConfig {
         applicationId = "fr.rgld.firenet"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 36
         versionCode = versionCodeOf(appVersion)
         versionName = appVersion
