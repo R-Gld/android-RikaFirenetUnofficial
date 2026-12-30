@@ -95,6 +95,8 @@ data class StoveSensors(
     val parameterDebug4: Int,
 ) {
     val isBurning: Boolean get() = statusMainState == 4 || statusMainState == 5
+    /** The stove reports 1024 when it has no oven. */
+    val hasOven: Boolean get() = inputBakeTemperature != "1024"
     val hasError: Boolean get() = statusError != 0
     val hasWarning: Boolean get() = statusWarning != 0
     val roomTemperature: Double? get() = inputRoomTemperature.toDoubleOrNull()
