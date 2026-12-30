@@ -11,9 +11,10 @@ data class StoveData(
     val lastConfirmedRevision: Int,
     val controls: StoveControls,
     val sensors: StoveSensors,
-    val stoveType: String,
     val stoveFeatures: StoveFeatures,
-    val oem: String,
+    // Descriptive only, and not always sent.
+    val stoveType: String? = null,
+    val oem: String? = null,
 ) {
     val isOnline: Boolean get() = lastSeenMinutes == 0
 }

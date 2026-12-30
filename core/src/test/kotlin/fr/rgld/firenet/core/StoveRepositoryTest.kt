@@ -26,7 +26,7 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 
 class StoveRepositoryTest {
-    private val fixture = javaClass.getResource("/status.json")!!.readText()
+    private var fixture = javaClass.getResource("/status.json")!!.readText()
     private val server = MockWebServer()
     private val site = FakeSite()
 
@@ -88,6 +88,14 @@ class StoveRepositoryTest {
         assertEquals(StoveStatus.RUNNING, data.sensors.status)
         assertEquals(3, data.controls.roomPowerRequest)
         assertTrue(data.isOnline)
+    }
+
+    @Test fun `status is readable without the manufacturer and model`() = runTest {
+        fixture = fixture.replace(Regex(""",\s*"oem": "RIKA""""), "").replace(Regex(""""stoveType": "PARO II",\s*"""), "")
+        val data = repository().status("12345")
+        assertEquals(null, data.oem)
+        assertEquals(null, data.stoveType)
+        assertEquals(20.4, data.sensors.roomTemperature)
     }
 
     @Test fun `logs in again on 401`() = runTest {
