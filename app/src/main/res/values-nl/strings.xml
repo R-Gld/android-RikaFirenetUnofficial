@@ -182,4 +182,11 @@
     <string name="wood_per_day">Hout per dag</string>
     <string name="target_dashed">Doel</string>
     <string name="mean_temperature">Gemiddelde temperatuur</string>
+    <string name="settings">Instellingen</string>
+    <string name="lock_app">App vergrendelen</string>
+    <string name="lock_info">Vingerafdruk, gezicht of code van de telefoon, na een minuut afwezigheid. Meldingen en de widget blijven zichtbaar.</string>
+    <string name="lock_unavailable">Stel eerst een schermvergrendeling in op deze telefoon.</string>
+    <string name="locked">App vergrendeld</string>
+    <string name="unlock">Ontgrendelen</string>
+    <string name="unlock_title">Rika Firenet ontgrendelen</string>
 </resources>

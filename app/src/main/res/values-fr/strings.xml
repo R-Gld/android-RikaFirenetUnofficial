@@ -182,4 +182,11 @@
     <string name="wood_per_day">Bois par jour</string>
     <string name="target_dashed">Consigne</string>
     <string name="mean_temperature">Température moyenne</string>
+    <string name="settings">Réglages</string>
+    <string name="lock_app">Verrouiller l’app</string>
+    <string name="lock_info">Empreinte, visage ou code du téléphone, après une minute d’absence. Les notifications et le widget restent visibles.</string>
+    <string name="lock_unavailable">Définissez d’abord un verrouillage d’écran sur ce téléphone.</string>
+    <string name="locked">App verrouillée</string>
+    <string name="unlock">Déverrouiller</string>
+    <string name="unlock_title">Déverrouiller Rika Firenet</string>
 </resources>
