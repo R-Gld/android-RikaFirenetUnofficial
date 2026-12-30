@@ -1,7 +1,9 @@
 package fr.rgld.firenet.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -74,10 +75,17 @@ private enum class Mode(@param:StringRes val label: Int, @param:DrawableRes val 
     COMFORT(R.string.comfort_mode, R.drawable.ic_mode_comfort),
 }
 
+private enum class Page(@param:StringRes val title: Int?) {
+    MAIN(null), SCHEDULE(R.string.heating_schedule), ADVANCED(R.string.advanced_controls), DETAILS(R.string.stove_details),
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StoveScreen(viewModel: StoveViewModel, name: String, onBack: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var page by rememberSaveable { mutableStateOf(Page.MAIN) }
+    val back = { if (page == Page.MAIN) onBack() else page = Page.MAIN }
+    BackHandler(onBack = back)
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -97,12 +105,12 @@ fun StoveScreen(viewModel: StoveViewModel, name: String, onBack: () -> Unit) {
             TopAppBar(
                 title = {
                     Column {
-                        Text(name, style = MaterialTheme.typography.titleLarge)
+                        Text(page.title?.let { stringResource(it) } ?: name, style = MaterialTheme.typography.titleLarge)
                         state.data?.let { Connection(it) }
                     }
                 },
                 navigationIcon = {
-                    IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
+                    IconButton(back) { Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back)) }
                 },
             )
         },
@@ -114,7 +122,7 @@ fun StoveScreen(viewModel: StoveViewModel, name: String, onBack: () -> Unit) {
                 if (state.updating) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+                Modifier.fillMaxSize().verticalScroll(remember(page) { ScrollState(0) }).padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -122,7 +130,13 @@ fun StoveScreen(viewModel: StoveViewModel, name: String, onBack: () -> Unit) {
                 val data = state.data
                 val controls = state.controls
                 if (data != null && controls != null) {
-                    StoveContent(data, controls, enabled = data.isOnline && !state.updating, viewModel::change)
+                    val enabled = data.isOnline && !state.updating
+                    when (page) {
+                        Page.MAIN -> StoveContent(data, controls, enabled, viewModel::change) { page = it }
+                        Page.SCHEDULE -> SchedulePage(controls, enabled, viewModel::change)
+                        Page.ADVANCED -> AdvancedPage(data, controls, enabled, viewModel::change)
+                        Page.DETAILS -> DetailsPage(data)
+                    }
                 } else if (state.readError == null) {
                     CircularProgressIndicator(Modifier.padding(96.dp))
                 }
@@ -137,10 +151,12 @@ private fun StoveContent(
     controls: StoveControls,
     enabled: Boolean,
     change: ((StoveControls) -> StoveControls) -> Unit,
+    onOpen: (Page) -> Unit,
 ) {
     val sensors = data.sensors
-    if (sensors.hasError) Alert("${stringResource(R.string.error_code)} ${sensors.statusError}")
-    if (sensors.hasWarning) Alert("${stringResource(R.string.warning_code)} ${sensors.statusWarning}")
+    val resources = LocalResources.current
+    if (sensors.hasError) Alert(resources.errorText(sensors.statusError))
+    if (sensors.hasWarning) Alert(resources.warningText(sensors.statusWarning))
 
     val adjustable = enabled && controls.onOff
     if (controls.operatingMode == MODE_COMFORT) {
@@ -156,6 +172,12 @@ private fun StoveContent(
     }
     ModePicker(controls.operatingMode, adjustable) { mode -> change { it.copy(operatingMode = mode) } }
     PowerButton(controls.onOff, enabled) { on -> change { it.copy(onOff = on) } }
+    LinkRow(
+        R.drawable.ic_schedule, stringResource(R.string.heating_schedule),
+        stringResource(if (controls.heatingTimesActiveForComfort) R.string.active_in_comfort_mode else R.string.inactive),
+    ) { onOpen(Page.SCHEDULE) }
+    LinkRow(R.drawable.ic_advanced, stringResource(R.string.advanced_controls)) { onOpen(Page.ADVANCED) }
+    LinkRow(R.drawable.ic_info, stringResource(R.string.stove_details)) { onOpen(Page.DETAILS) }
 }
 
 /** The dial and its buttons. Quick successive taps are sent as a single change. */

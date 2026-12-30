@@ -2,7 +2,6 @@ package fr.rgld.firenet
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
@@ -45,7 +44,6 @@ private fun Root(account: Account) {
             onOpen = { stoveName = it.name; stoveId = it.id },
         )
         else -> {
-            BackHandler { stoveId = null }
             StoveScreen(
                 viewModel(key = "stove-$current-$opened") { StoveViewModel(account, opened) },
                 name = stoveName,
