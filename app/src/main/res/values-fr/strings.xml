@@ -166,4 +166,8 @@
     <string name="journal_info">Ne contient ni e-mail, ni mot de passe, ni numéro de série.</string>
     <string name="storage_error">Ce téléphone n’a pas pu enregistrer ou lire l’identifiant</string>
     <string name="controls_unreadable">Les réglages du poêle sont illisibles : il peut être surveillé, mais pas commandé.</string>
+    <string name="refresh">Actualiser</string>
+    <string name="refreshing">Actualisation…</string>
+    <string name="widget_description">Température et état du poêle</string>
+    <string name="widget_login">Se connecter</string>
 </resources>

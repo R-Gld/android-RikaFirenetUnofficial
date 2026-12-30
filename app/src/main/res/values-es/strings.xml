@@ -166,4 +166,8 @@
     <string name="journal_info">No contiene correo, contraseña ni número de serie.</string>
     <string name="storage_error">Este teléfono no ha podido guardar o leer los datos de acceso</string>
     <string name="controls_unreadable">Los ajustes de la estufa no se pueden leer: se puede vigilar, pero no controlar.</string>
+    <string name="refresh">Actualizar</string>
+    <string name="refreshing">Actualizando…</string>
+    <string name="widget_description">Temperatura y estado de la estufa</string>
+    <string name="widget_login">Iniciar sesión</string>
 </resources>

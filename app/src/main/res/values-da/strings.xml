@@ -166,4 +166,8 @@
     <string name="journal_info">Indeholder hverken e-mail, adgangskode eller serienummer.</string>
     <string name="storage_error">Telefonen kunne ikke gemme eller læse login</string>
     <string name="controls_unreadable">Ovnens indstillinger kan ikke læses: den kan overvåges, men ikke styres.</string>
+    <string name="refresh">Opdater</string>
+    <string name="refreshing">Opdaterer…</string>
+    <string name="widget_description">Ovnens temperatur og tilstand</string>
+    <string name="widget_login">Log ind</string>
 </resources>

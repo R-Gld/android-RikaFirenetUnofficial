@@ -13,6 +13,7 @@ import fr.rgld.firenet.core.repository.StoveRepository
 import fr.rgld.firenet.diagnostics.Journal
 import fr.rgld.firenet.diagnostics.recordCrashes
 import fr.rgld.firenet.diagnostics.recordPastExits
+import fr.rgld.firenet.widget.WidgetCenter
 import java.io.File
 import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +26,8 @@ import kotlinx.coroutines.withContext
 class FirenetApp : Application() {
     val journal by lazy { Journal(File(filesDir, "journal")) }
     val alerts by lazy { AlertCenter(this, journal) }
-    val account by lazy { Account(this, SecretStore(this, journal), alerts, journal) }
+    val widgets by lazy { WidgetCenter(this, journal) }
+    val account by lazy { Account(this, SecretStore(this, journal), alerts, widgets, journal) }
 
     override fun onCreate() {
         super.onCreate()
@@ -47,11 +49,12 @@ class Account(
     context: Context,
     private val secrets: SecretStore,
     private val alerts: AlertCenter,
+    private val widgets: WidgetCenter,
     private val journal: Journal,
 ) {
     private val prefs = context.getSharedPreferences("stoves", Context.MODE_PRIVATE)
     private val client = FirenetClient(BuildConfig.FIRENET_URL, secrets, journal)
-    val repository = StoveRepository(client, secrets, journal, clock = SystemClock::elapsedRealtime)
+    val repository = StoveRepository(client, secrets, journal, onStatus = widgets::show, clock = SystemClock::elapsedRealtime)
 
     private var sessions = 0
     private val _session = MutableStateFlow(if (secrets.hasCredentials) 0 else null)
@@ -87,6 +90,7 @@ class Account(
         journal.log("Logged in")
         _session.value = ++sessions
         alerts.resume()
+        widgets.refresh()
     }
 
     suspend fun logout() = withContext(NonCancellable) {
@@ -96,6 +100,7 @@ class Account(
         withContext(Dispatchers.IO) { client.clearSession() }
         secrets.clear()
         prefs.edit { clear() }
+        widgets.forget()
     }
 
     /** The saved login no longer works. It is kept, in case the refusal was temporary. */

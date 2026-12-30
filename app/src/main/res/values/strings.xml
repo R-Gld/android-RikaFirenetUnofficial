@@ -167,4 +167,8 @@
     <string name="journal_info">Contains no email, password or serial number.</string>
     <string name="storage_error">This phone could not store or read the login</string>
     <string name="controls_unreadable">The settings of the stove cannot be read: it can be monitored but not controlled.</string>
+    <string name="refresh">Refresh</string>
+    <string name="refreshing">Refreshing…</string>
+    <string name="widget_description">Temperature and state of the stove</string>
+    <string name="widget_login">Log in</string>
 </resources>

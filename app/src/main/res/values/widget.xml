@@ -1,0 +1,8 @@
+<resources>
+    <!-- Same colours as FirenetTheme, which widgets cannot use. -->
+    <color name="widget_background">#F8F3EE</color>
+    <color name="widget_text">#241C17</color>
+    <color name="widget_text_secondary">#6A5B51</color>
+    <color name="widget_accent">#B83A0A</color>
+    <dimen name="widget_radius">24dp</dimen>
+</resources>
