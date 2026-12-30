@@ -130,4 +130,25 @@
     <string name="copy_to_every_day">Kopiér til alle dage</string>
     <string name="add_period">Tilføj en periode</string>
     <string name="end_before_start">Slut skal være efter start</string>
+    <string name="notifications">Notifikationer</string>
+    <string name="enable_notifications">Aktiver notifikationer</string>
+    <string name="test_now">Test nu</string>
+    <string name="permission_denied">Tilladelse nægtet. Aktiver notifikationer i Android-indstillinger.</string>
+    <string name="open_settings">Åbn indstillinger</string>
+    <string name="notification_delay_info">Notifikationer kan være forsinket afhængigt af batterioptimering</string>
+    <string name="alert_faults">Fejl og advarsler</string>
+    <string name="alert_power">Ovnen tændes eller slukkes</string>
+    <string name="alert_offline">Ovn offline</string>
+    <string name="alert_service">Service snart nødvendig</string>
+    <string name="alert_cold">Rummet er for koldt</string>
+    <string name="alert_cold_below">Advar under</string>
+    <string name="check_every">Tjek hver</string>
+    <string name="minutes">%1$d min</string>
+    <string name="notification_offline">Ikke længere forbundet til Rika Firenet</string>
+    <string name="notification_cold">Der er kun %1$s °C i rummet</string>
+    <string name="notification_service">Service om %1$d kg træpiller</string>
+    <string name="notification_login">Log ind igen for fortsat at få advarsler</string>
+    <string name="notification_test">Notifikationer virker</string>
+    <string name="channel_alerts">Advarsler</string>
+    <string name="channel_activity">Aktivitet</string>
 </resources>

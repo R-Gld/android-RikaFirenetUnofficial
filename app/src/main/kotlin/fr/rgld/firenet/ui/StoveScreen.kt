@@ -63,7 +63,6 @@ import fr.rgld.firenet.StoveViewModel
 import fr.rgld.firenet.core.model.StoveControls
 import fr.rgld.firenet.core.model.StoveData
 import fr.rgld.firenet.core.model.StoveSensors
-import fr.rgld.firenet.core.model.StoveStatus
 import kotlinx.coroutines.delay
 
 private const val MODE_COMFORT = 2
@@ -339,18 +338,4 @@ fun Connection(data: StoveData) = Row(
 fun roomTemperature(sensors: StoveSensors) = "${sensors.inputRoomTemperature}°"
 
 @Composable
-fun statusText(sensors: StoveSensors): String = when (sensors.status) {
-    StoveStatus.OFF -> stringResource(R.string.status_stove_off)
-    StoveStatus.STANDBY -> stringResource(R.string.status_standby)
-    StoveStatus.EXTERNAL_REQUEST -> stringResource(R.string.status_external_request)
-    StoveStatus.IGNITION -> stringResource(R.string.status_ignition_on)
-    StoveStatus.STARTING -> stringResource(R.string.status_starting_up)
-    StoveStatus.RUNNING -> stringResource(R.string.status_running)
-    StoveStatus.CLEANING -> stringResource(R.string.status_cleaning)
-    StoveStatus.BIG_CLEANING -> stringResource(R.string.status_big_clean)
-    StoveStatus.BURN_OFF -> stringResource(R.string.status_burn_off)
-    StoveStatus.SPLIT_LOG_CHECK -> stringResource(R.string.status_split_log_check)
-    StoveStatus.SPLIT_LOG_MODE -> stringResource(R.string.status_split_log_mode)
-    StoveStatus.FROST_PROTECTION -> stringResource(R.string.status_frost_protection)
-    StoveStatus.UNKNOWN -> stringResource(R.string.status_unknown, sensors.statusMainState)
-}
+fun statusText(sensors: StoveSensors): String = stringResource(sensors.status.label, sensors.statusMainState)

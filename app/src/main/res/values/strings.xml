@@ -131,4 +131,25 @@
     <string name="copy_to_every_day">Copy to every day</string>
     <string name="add_period">Add a period</string>
     <string name="end_before_start">The end must be after the start</string>
+    <string name="notifications">Notifications</string>
+    <string name="enable_notifications">Enable notifications</string>
+    <string name="test_now">Test Now</string>
+    <string name="permission_denied">Permission denied. Enable notifications in Android settings.</string>
+    <string name="open_settings">Open Settings</string>
+    <string name="notification_delay_info">Notifications may be delayed depending on battery optimization</string>
+    <string name="alert_faults">Errors and warnings</string>
+    <string name="alert_power">Stove turning on or off</string>
+    <string name="alert_offline">Stove offline</string>
+    <string name="alert_service">Maintenance due soon</string>
+    <string name="alert_cold">Room too cold</string>
+    <string name="alert_cold_below">Alert below</string>
+    <string name="check_every">Check every</string>
+    <string name="minutes">%1$d min</string>
+    <string name="notification_offline">No longer connected to Rika Firenet</string>
+    <string name="notification_cold">It is only %1$s °C in the room</string>
+    <string name="notification_service">Maintenance due in %1$d kg of pellets</string>
+    <string name="notification_login">Log in again to keep receiving alerts</string>
+    <string name="notification_test">Notifications work</string>
+    <string name="channel_alerts">Alerts</string>
+    <string name="channel_activity">Activity</string>
 </resources>

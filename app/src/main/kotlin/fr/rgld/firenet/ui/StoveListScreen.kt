@@ -46,7 +46,7 @@ import fr.rgld.firenet.core.model.StoveData
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StoveListScreen(viewModel: StoveListViewModel, onOpen: (Stove) -> Unit) {
+fun StoveListScreen(viewModel: StoveListViewModel, onAlerts: () -> Unit, onOpen: (Stove) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
 
@@ -60,6 +60,9 @@ fun StoveListScreen(viewModel: StoveListViewModel, onOpen: (Stove) -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(R.string.my_stoves)) },
                 actions = {
+                    IconButton(onAlerts) {
+                        Icon(painterResource(R.drawable.ic_bell), stringResource(R.string.notifications))
+                    }
                     IconButton({ confirmLogout = true }) {
                         Icon(painterResource(R.drawable.ic_logout), stringResource(R.string.logout))
                     }

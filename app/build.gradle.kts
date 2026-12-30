@@ -74,6 +74,7 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(libs.androidx.core)
+    implementation(libs.androidx.work)
     implementation(libs.activity.compose)
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.lifecycle.runtime.compose)

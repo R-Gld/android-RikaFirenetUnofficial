@@ -130,4 +130,25 @@
     <string name="copy_to_every_day">Copier sur tous les jours</string>
     <string name="add_period">Ajouter une plage</string>
     <string name="end_before_start">La fin doit être après le début</string>
+    <string name="notifications">Notifications</string>
+    <string name="enable_notifications">Activer les notifications</string>
+    <string name="test_now">Tester maintenant</string>
+    <string name="permission_denied">Permission refusée. Activez les notifications dans les paramètres Android.</string>
+    <string name="open_settings">Ouvrir les paramètres</string>
+    <string name="notification_delay_info">Les notifications peuvent être retardées selon l\'optimisation batterie</string>
+    <string name="alert_faults">Erreurs et warnings</string>
+    <string name="alert_power">Allumage et extinction du poêle</string>
+    <string name="alert_offline">Poêle hors ligne</string>
+    <string name="alert_service">Entretien à prévoir</string>
+    <string name="alert_cold">Pièce trop froide</string>
+    <string name="alert_cold_below">Alerter en dessous de</string>
+    <string name="check_every">Vérifier toutes les</string>
+    <string name="minutes">%1$d min</string>
+    <string name="notification_offline">N’est plus connecté à Rika Firenet</string>
+    <string name="notification_cold">Il ne fait que %1$s °C dans la pièce</string>
+    <string name="notification_service">Entretien à prévoir dans %1$d kg de granulés</string>
+    <string name="notification_login">Reconnectez-vous pour continuer à recevoir les alertes</string>
+    <string name="notification_test">Les notifications fonctionnent</string>
+    <string name="channel_alerts">Alertes</string>
+    <string name="channel_activity">Activité</string>
 </resources>

@@ -130,4 +130,25 @@
     <string name="copy_to_every_day">Auf alle Tage übertragen</string>
     <string name="add_period">Zeitraum hinzufügen</string>
     <string name="end_before_start">Das Ende muss nach dem Beginn liegen</string>
+    <string name="notifications">Benachrichtigungen</string>
+    <string name="enable_notifications">Benachrichtigungen aktivieren</string>
+    <string name="test_now">Jetzt testen</string>
+    <string name="permission_denied">Berechtigung verweigert. Aktivieren Sie Benachrichtigungen in den Android-Einstellungen.</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="notification_delay_info">Benachrichtigungen können je nach Akkuoptimierung verzögert sein</string>
+    <string name="alert_faults">Fehler und Warnungen</string>
+    <string name="alert_power">Ein- und Ausschalten des Ofens</string>
+    <string name="alert_offline">Ofen offline</string>
+    <string name="alert_service">Wartung bald fällig</string>
+    <string name="alert_cold">Raum zu kalt</string>
+    <string name="alert_cold_below">Warnen unter</string>
+    <string name="check_every">Prüfen alle</string>
+    <string name="minutes">%1$d Min.</string>
+    <string name="notification_offline">Nicht mehr mit Rika Firenet verbunden</string>
+    <string name="notification_cold">Im Raum sind es nur %1$s °C</string>
+    <string name="notification_service">Wartung in %1$d kg Pellets fällig</string>
+    <string name="notification_login">Melden Sie sich erneut an, um weiter Warnungen zu erhalten</string>
+    <string name="notification_test">Benachrichtigungen funktionieren</string>
+    <string name="channel_alerts">Warnungen</string>
+    <string name="channel_activity">Aktivität</string>
 </resources>

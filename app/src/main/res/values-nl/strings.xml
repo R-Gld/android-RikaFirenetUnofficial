@@ -130,4 +130,25 @@
     <string name="copy_to_every_day">Naar alle dagen kopiëren</string>
     <string name="add_period">Periode toevoegen</string>
     <string name="end_before_start">Het einde moet na het begin liggen</string>
+    <string name="notifications">Meldingen</string>
+    <string name="enable_notifications">Meldingen inschakelen</string>
+    <string name="test_now">Nu testen</string>
+    <string name="permission_denied">Toestemming geweigerd. Schakel meldingen in via Android-instellingen.</string>
+    <string name="open_settings">Open instellingen</string>
+    <string name="notification_delay_info">Meldingen kunnen worden vertraagd afhankelijk van batterijoptimalisatie</string>
+    <string name="alert_faults">Fouten en waarschuwingen</string>
+    <string name="alert_power">Kachel aan of uit</string>
+    <string name="alert_offline">Kachel offline</string>
+    <string name="alert_service">Onderhoud binnenkort nodig</string>
+    <string name="alert_cold">Kamer te koud</string>
+    <string name="alert_cold_below">Waarschuwen onder</string>
+    <string name="check_every">Controleren elke</string>
+    <string name="minutes">%1$d min</string>
+    <string name="notification_offline">Niet meer verbonden met Rika Firenet</string>
+    <string name="notification_cold">Het is maar %1$s °C in de kamer</string>
+    <string name="notification_service">Onderhoud nodig over %1$d kg pellets</string>
+    <string name="notification_login">Log opnieuw in om meldingen te blijven ontvangen</string>
+    <string name="notification_test">Meldingen werken</string>
+    <string name="channel_alerts">Waarschuwingen</string>
+    <string name="channel_activity">Activiteit</string>
 </resources>
