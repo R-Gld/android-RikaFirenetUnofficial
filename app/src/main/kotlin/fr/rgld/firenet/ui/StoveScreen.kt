@@ -19,6 +19,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -30,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -52,6 +54,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -128,7 +131,7 @@ fun StoveScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
             // The space is always reserved, so that nothing moves when a change is sent.
             Box(Modifier.fillMaxWidth().height(4.dp)) {
-                if (state.updating) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (state.updating || state.renaming) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(remember(page) { ScrollState(0) }).padding(horizontal = 20.dp, vertical = 12.dp),
@@ -146,7 +149,10 @@ fun StoveScreen(
                         Page.MAIN -> StoveContent(data, controls, enabled, viewModel::change) { page = it }
                         Page.SCHEDULE -> SchedulePage(controls, enabled, viewModel::change)
                         Page.ADVANCED -> AdvancedPage(data, controls, enabled, viewModel::change)
-                        Page.DETAILS -> DetailsPage(data)
+                        Page.DETAILS -> {
+                            RenameRow(name, !state.renaming, viewModel::rename)
+                            DetailsPage(data)
+                        }
                         Page.HISTORY -> Unit // shown above, even without network
                     }
                 } else if (data != null) {
@@ -194,6 +200,33 @@ private fun StoveContent(
     LinkRow(R.drawable.ic_history, stringResource(R.string.history)) { onOpen(Page.HISTORY) }
     LinkRow(R.drawable.ic_advanced, stringResource(R.string.advanced_controls)) { onOpen(Page.ADVANCED) }
     LinkRow(R.drawable.ic_info, stringResource(R.string.stove_details)) { onOpen(Page.DETAILS) }
+}
+
+@Composable
+private fun RenameRow(name: String, enabled: Boolean, onRename: (String) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    LinkRow(R.drawable.ic_edit, stringResource(R.string.rename), name) { open = enabled }
+    if (open) {
+        var typed by rememberSaveable { mutableStateOf(name) }
+        val wanted = typed.trim().replace(Regex("\\s+"), " ")
+        AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(stringResource(R.string.rename)) },
+            text = {
+                OutlinedTextField(
+                    typed, { typed = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.stove_name)) },
+                    singleLine = true, shape = RoundedCornerShape(16.dp),
+                    keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
+                )
+            },
+            confirmButton = {
+                TextButton({ open = false; onRename(wanted) }, enabled = wanted.isNotEmpty() && wanted != name) {
+                    Text(stringResource(R.string.save))
+                }
+            },
+            dismissButton = { TextButton({ open = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
 }
 
 /** The dial and its buttons. Quick successive taps are sent as a single change. */

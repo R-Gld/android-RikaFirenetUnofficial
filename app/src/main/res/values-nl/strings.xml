@@ -189,4 +189,21 @@
     <string name="locked">App vergrendeld</string>
     <string name="unlock">Ontgrendelen</string>
     <string name="unlock_title">Rika Firenet ontgrendelen</string>
+    <string name="profile">Profiel</string>
+    <string name="site_language">Taal van de Rika Firenet-website</string>
+    <string name="country">Land</string>
+    <string name="personal_data">Persoonlijke gegevens</string>
+    <string name="do_not_share">Ik wil mijn persoonlijke gegevens niet delen</string>
+    <string name="first_name">Voornaam</string>
+    <string name="last_name">Achternaam</string>
+    <string name="street">Straat</string>
+    <string name="street_number">Huisnummer</string>
+    <string name="zip">Postcode</string>
+    <string name="city">Plaats</string>
+    <string name="phone">Telefoonnummer</string>
+    <string name="search">Zoeken</string>
+    <string name="rename">Kachel hernoemen</string>
+    <string name="stove_name">Naam van de kachel</string>
+    <string name="saved">Opgeslagen</string>
+    <string name="form_rejected">De website heeft deze wijziging geweigerd</string>
 </resources>

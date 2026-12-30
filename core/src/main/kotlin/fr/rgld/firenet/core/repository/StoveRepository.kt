@@ -3,6 +3,8 @@ package fr.rgld.firenet.core.repository
 import fr.rgld.firenet.core.EventLog
 import fr.rgld.firenet.core.api.FirenetClient
 import fr.rgld.firenet.core.api.FirenetException
+import fr.rgld.firenet.core.model.Profile
+import fr.rgld.firenet.core.model.ProfileForm
 import fr.rgld.firenet.core.model.Stove
 import fr.rgld.firenet.core.model.StoveControls
 import fr.rgld.firenet.core.model.StoveData
@@ -91,6 +93,36 @@ class StoveRepository(
         UpdateResult.Unconfirmed(last)
     }
 
+    /** Returns the stoves as listed afterwards. */
+    suspend fun rename(stoveId: String, name: String): List<Stove> = guarded {
+        val wanted = name.trim().replace(SPACES, " ")
+        val unanswered = unanswered { withSession { client.rename(stoveId, wanted) } }
+        val stoves = withSession { client.stoves() }
+        val renamed = stoves.any { it.id == stoveId && it.name == wanted }
+        if (unanswered != null && !renamed) throw unanswered
+        events.log("Stove ${shortId(stoveId)} renamed" + if (renamed) "" else ", but listed under another name")
+        stoves
+    }
+
+    suspend fun profile(): ProfileForm = guarded { withSession { client.profile() } }
+
+    /** Returns the profile as the website knows it afterwards. */
+    suspend fun saveProfile(profile: Profile): ProfileForm = guarded {
+        val unanswered = unanswered { withSession { client.saveProfile(profile) } }
+        val saved = withSession { client.profile() }
+        if (unanswered != null && saved.profile != profile) throw unanswered
+        events.log("Profile saved" + if (saved.profile == profile) "" else ", but read back differently")
+        saved
+    }
+
+    /** Without an answer, the website may still have received the change: reading it again will tell. */
+    private suspend fun unanswered(send: suspend () -> Unit): FirenetException.Network? = try {
+        send()
+        null
+    } catch (e: FirenetException.Network) {
+        e
+    }
+
     /** The latest reading, as soon as it has the [wanted] settings or when it is time to give up. */
     private suspend fun confirm(stoveId: String, wanted: Map<String, String>): StoveData? {
         var last: StoveData? = null
@@ -165,6 +197,7 @@ class StoveRepository(
     }
 
     private companion object {
+        val SPACES = Regex("\\s+")
         const val LOGIN_PAUSE_MS = 60_000
     }
 }

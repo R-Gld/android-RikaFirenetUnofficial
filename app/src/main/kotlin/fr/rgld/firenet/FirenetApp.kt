@@ -78,6 +78,11 @@ class Account(
     val knownStoves: List<Stove>
         get() = prefs.all.entries.mapNotNull { (id, name) -> (name as? String)?.let { Stove(id, it) } }.sortedBy { it.name }
 
+    private val _listed = MutableStateFlow(emptyList<Stove>())
+
+    /** The latest list received, empty before the first one. */
+    val listed: StateFlow<List<Stove>> = _listed.asStateFlow()
+
     /** Falls back on the known stoves for any reason that does not prevent reading them. */
     suspend fun stoves(): List<Stove> {
         val known = knownStoves
@@ -87,11 +92,18 @@ class Account(
             if (known.isEmpty() || !(e is FirenetException.UnexpectedContent || e is FirenetException.Http)) throw e
             return known
         }
-        if (listed.isNotEmpty() && listed.toSet() != known.toSet()) {
-            prefs.edit { clear(); listed.forEach { putString(it.id, it.name) } }
-        }
+        remember(listed)
         return listed
     }
+
+    private fun remember(stoves: List<Stove>) {
+        if (stoves.isNotEmpty() && stoves.toSet() != knownStoves.toSet()) {
+            prefs.edit { clear(); stoves.forEach { putString(it.id, it.name) } }
+        }
+        _listed.value = stoves
+    }
+
+    suspend fun rename(stoveId: String, name: String): List<Stove> = repository.rename(stoveId, name).also(::remember)
 
     suspend fun login(credentials: Credentials) {
         withContext(Dispatchers.IO) { client.clearSession() }
@@ -110,6 +122,7 @@ class Account(
         withContext(Dispatchers.IO) { client.clearSession() }
         secrets.clear()
         prefs.edit { clear() }
+        _listed.value = emptyList()
         widgets.forget()
         history.forget()
     }
