@@ -50,7 +50,9 @@ Signing uses these repository secrets: `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE
 
 ## Disclaimer
 
-This project is not affiliated with or endorsed by RIKA.
+This project is not affiliated with or endorsed by RIKA. It relies on the Rika Firenet website, which may change or
+stop at any time. Use it at your own risk: it comes without any warranty, and does not replace the safety devices and
+servicing of the stove.
 
 ## Diagnosing a problem
 

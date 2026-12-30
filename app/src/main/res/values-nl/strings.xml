@@ -193,7 +193,6 @@
     <string name="site_language">Taal van de Rika Firenet-website</string>
     <string name="country">Land</string>
     <string name="personal_data">Persoonlijke gegevens</string>
-    <string name="do_not_share">Ik wil mijn persoonlijke gegevens niet delen</string>
     <string name="first_name">Voornaam</string>
     <string name="last_name">Achternaam</string>
     <string name="street">Straat</string>
@@ -207,4 +206,8 @@
     <string name="saved">Opgeslagen</string>
     <string name="form_rejected">De website heeft deze wijziging geweigerd</string>
     <string name="saved_differently">Opgeslagen, maar de website heeft andere waarden behouden</string>
+    <string name="erase_personal_data">Mijn persoonlijke gegevens wissen</string>
+    <string name="erase_personal_data_info">Naam, adres en telefoonnummer worden uit het Rika-profiel gewist. De kachel blijft werken zoals voorheen.</string>
+    <string name="erase">Wissen</string>
+    <string name="personal_data_erased">Persoonlijke gegevens gewist</string>
 </resources>

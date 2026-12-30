@@ -193,7 +193,6 @@
     <string name="site_language">Idioma del sitio Rika Firenet</string>
     <string name="country">País</string>
     <string name="personal_data">Datos personales</string>
-    <string name="do_not_share">No quiero compartir mis datos personales</string>
     <string name="first_name">Nombre</string>
     <string name="last_name">Apellidos</string>
     <string name="street">Calle</string>
@@ -207,4 +206,8 @@
     <string name="saved">Guardado</string>
     <string name="form_rejected">El sitio ha rechazado este cambio</string>
     <string name="saved_differently">Guardado, pero el sitio ha conservado otros valores</string>
+    <string name="erase_personal_data">Borrar mis datos personales</string>
+    <string name="erase_personal_data_info">Tu nombre, dirección y teléfono se borrarán de tu perfil de Rika. La estufa sigue funcionando como antes.</string>
+    <string name="erase">Borrar</string>
+    <string name="personal_data_erased">Datos personales borrados</string>
 </resources>

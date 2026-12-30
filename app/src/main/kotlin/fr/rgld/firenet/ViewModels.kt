@@ -226,7 +226,14 @@ class ProfileViewModel(private val account: Account) : ViewModel() {
     fun save() {
         val draft = _state.value.draft ?: return
         if (_state.value.busy) return
-        run({ if (it.profile == draft.toSend()) R.string.saved else R.string.saved_differently }) { account.repository.saveProfile(draft) }
+        run({ if (it.profile == draft.trimmed()) R.string.saved else R.string.saved_differently }) { account.repository.saveProfile(draft) }
+    }
+
+    fun erase() {
+        if (_state.value.busy) return
+        run({ if (it.profile == it.profile.withoutPersonalData()) R.string.personal_data_erased else R.string.saved_differently }) {
+            account.repository.erasePersonalData()
+        }
     }
 
     private fun run(outcome: (ProfileForm) -> Int? = { null }, request: suspend () -> ProfileForm) {

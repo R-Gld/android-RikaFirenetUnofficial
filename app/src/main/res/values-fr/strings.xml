@@ -193,7 +193,6 @@
     <string name="site_language">Langue du site Rika Firenet</string>
     <string name="country">Pays</string>
     <string name="personal_data">Données personnelles</string>
-    <string name="do_not_share">Je ne veux pas partager mes données personnelles</string>
     <string name="first_name">Prénom</string>
     <string name="last_name">Nom de famille</string>
     <string name="street">Rue</string>
@@ -207,4 +206,8 @@
     <string name="saved">Enregistré</string>
     <string name="form_rejected">Le site a refusé cette modification</string>
     <string name="saved_differently">Enregistré, mais le site a gardé d’autres valeurs</string>
+    <string name="erase_personal_data">Effacer mes données personnelles</string>
+    <string name="erase_personal_data_info">Votre nom, votre adresse et votre téléphone seront effacés de votre profil Rika. Le poêle continue de fonctionner comme avant.</string>
+    <string name="erase">Effacer</string>
+    <string name="personal_data_erased">Données personnelles effacées</string>
 </resources>
