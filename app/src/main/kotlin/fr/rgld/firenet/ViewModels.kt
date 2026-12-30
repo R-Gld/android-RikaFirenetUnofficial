@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.rgld.firenet.core.api.FirenetException
 import fr.rgld.firenet.core.history.Reading
+import fr.rgld.firenet.core.model.Profile
+import fr.rgld.firenet.core.model.ProfileForm
 import fr.rgld.firenet.core.model.Stove
 import fr.rgld.firenet.core.model.StoveControls
 import fr.rgld.firenet.core.model.StoveData
@@ -21,6 +23,7 @@ import kotlinx.coroutines.launch
 private fun FirenetException.messageRes(): Int = when (this) {
     is FirenetException.InvalidCredentials, is FirenetException.SessionExpired -> R.string.login_rejected
     is FirenetException.Network -> R.string.connection_error
+    is FirenetException.FormRejected -> R.string.form_rejected
     is FirenetException.Storage -> R.string.storage_error
     else -> R.string.server_error
 }
@@ -60,7 +63,12 @@ class StoveListViewModel(private val account: Account) : ViewModel() {
     private val _state = MutableStateFlow(State(stoves = account.knownStoves))
     val state = _state.asStateFlow()
 
-    init { refresh() }
+    init {
+        refresh()
+        viewModelScope.launch {
+            account.listed.collect { stoves -> if (stoves.isNotEmpty()) _state.update { it.copy(stoves = stoves) } }
+        }
+    }
 
     fun refresh() {
         _state.update { it.copy(loading = true) }
@@ -111,6 +119,7 @@ class StoveViewModel(private val account: Account, private val stoveId: String) 
         val data: StoveData? = null,
         /** Settings being sent, shown right away while the server confirms them. */
         val pending: StoveControls? = null,
+        val renaming: Boolean = false,
         /** The latest read failed: [data] may be outdated. */
         @param:StringRes val readError: Int? = null,
         /** Outcome of the latest change, when it is not a plain success. */
@@ -171,7 +180,69 @@ class StoveViewModel(private val account: Account, private val stoveId: String) 
         }
     }
 
+    fun rename(name: String) {
+        if (_state.value.renaming) return
+        _state.update { it.copy(renaming = true, notice = null) }
+        viewModelScope.launch {
+            val notice = try {
+                val renamed = account.rename(stoveId, name).any { it.id == stoveId && it.name == name }
+                if (renamed) null else R.string.not_confirmed
+            } catch (e: FirenetException) {
+                if (e.needsLogin) account.requireLogin()
+                e.messageRes()
+            }
+            _state.update { it.copy(renaming = false, notice = notice) }
+        }
+    }
+
     suspend fun history(from: Long): List<Reading> = account.history.since(stoveId, from)
+
+    fun noticeShown() = _state.update { it.copy(notice = null) }
+}
+
+class ProfileViewModel(private val account: Account) : ViewModel() {
+    data class State(
+        val busy: Boolean = false,
+        /** As known by the website. */
+        val form: ProfileForm? = null,
+        /** With the changes not saved yet. */
+        val draft: Profile? = null,
+        @param:StringRes val error: Int? = null,
+        @param:StringRes val notice: Int? = null,
+    )
+
+    private val _state = MutableStateFlow(State())
+    val state = _state.asStateFlow()
+
+    /** Unsaved changes survive leaving the page. */
+    fun load() {
+        val current = _state.value
+        if (current.busy || current.draft != current.form?.profile) return
+        run { account.repository.profile() }
+    }
+
+    fun edit(change: (Profile) -> Profile) = _state.update { if (it.busy) it else it.copy(draft = it.draft?.let(change)) }
+
+    fun save() {
+        val draft = _state.value.draft ?: return
+        if (_state.value.busy) return
+        run(R.string.saved) { account.repository.saveProfile(draft) }
+    }
+
+    private fun run(@StringRes success: Int? = null, request: suspend () -> ProfileForm) {
+        _state.update { it.copy(busy = true, error = null, notice = null) }
+        viewModelScope.launch {
+            try {
+                val form = request()
+                _state.value = State(form = form, draft = form.profile, notice = success)
+            } catch (e: FirenetException) {
+                if (e.needsLogin) account.requireLogin()
+                _state.update {
+                    if (it.form == null) it.copy(busy = false, error = e.messageRes()) else it.copy(busy = false, notice = e.messageRes())
+                }
+            }
+        }
+    }
 
     fun noticeShown() = _state.update { it.copy(notice = null) }
 }

@@ -189,4 +189,21 @@
     <string name="locked">App verrouillée</string>
     <string name="unlock">Déverrouiller</string>
     <string name="unlock_title">Déverrouiller Rika Firenet</string>
+    <string name="profile">Profil</string>
+    <string name="site_language">Langue du site Rika Firenet</string>
+    <string name="country">Pays</string>
+    <string name="personal_data">Données personnelles</string>
+    <string name="do_not_share">Je ne veux pas partager mes données personnelles</string>
+    <string name="first_name">Prénom</string>
+    <string name="last_name">Nom de famille</string>
+    <string name="street">Rue</string>
+    <string name="street_number">Numéro</string>
+    <string name="zip">Code postal</string>
+    <string name="city">Ville</string>
+    <string name="phone">Numéro de téléphone</string>
+    <string name="search">Rechercher</string>
+    <string name="rename">Renommer le poêle</string>
+    <string name="stove_name">Nom du poêle</string>
+    <string name="saved">Enregistré</string>
+    <string name="form_rejected">Le site a refusé cette modification</string>
 </resources>

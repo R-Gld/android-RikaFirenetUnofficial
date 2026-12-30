@@ -32,7 +32,14 @@ import fr.rgld.firenet.R
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(lock: AppLock, onBack: () -> Unit, onAlerts: () -> Unit, onJournal: () -> Unit, onLogout: () -> Unit) {
+fun SettingsScreen(
+    lock: AppLock,
+    onBack: () -> Unit,
+    onProfile: () -> Unit,
+    onAlerts: () -> Unit,
+    onJournal: () -> Unit,
+    onLogout: () -> Unit,
+) {
     BackHandler(onBack = onBack)
     var confirmLogout by rememberSaveable { mutableStateOf(false) }
 
@@ -51,6 +58,7 @@ fun SettingsScreen(lock: AppLock, onBack: () -> Unit, onAlerts: () -> Unit, onJo
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             Arrangement.spacedBy(20.dp),
         ) {
+            LinkRow(R.drawable.ic_person, stringResource(R.string.profile), onClick = onProfile)
             LinkRow(R.drawable.ic_bell, stringResource(R.string.notifications), onClick = onAlerts)
             Section { LockSwitch(lock) }
             LinkRow(R.drawable.ic_info, stringResource(R.string.diagnostic_journal), onClick = onJournal)

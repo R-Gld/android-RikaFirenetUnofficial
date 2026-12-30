@@ -190,4 +190,21 @@
     <string name="locked">App locked</string>
     <string name="unlock">Unlock</string>
     <string name="unlock_title">Unlock Rika Firenet</string>
+    <string name="profile">Profile</string>
+    <string name="site_language">Language of the Rika Firenet website</string>
+    <string name="country">Country</string>
+    <string name="personal_data">Personal data</string>
+    <string name="do_not_share">I do not want to share my personal data</string>
+    <string name="first_name">First name</string>
+    <string name="last_name">Last name</string>
+    <string name="street">Street</string>
+    <string name="street_number">Number</string>
+    <string name="zip">Postcode</string>
+    <string name="city">City</string>
+    <string name="phone">Phone number</string>
+    <string name="search">Search</string>
+    <string name="rename">Rename the stove</string>
+    <string name="stove_name">Stove name</string>
+    <string name="saved">Saved</string>
+    <string name="form_rejected">The website refused this change</string>
 </resources>

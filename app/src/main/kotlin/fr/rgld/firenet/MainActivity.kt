@@ -19,6 +19,7 @@ import fr.rgld.firenet.ui.FirenetTheme
 import fr.rgld.firenet.ui.JournalScreen
 import fr.rgld.firenet.ui.LockScreen
 import fr.rgld.firenet.ui.LoginScreen
+import fr.rgld.firenet.ui.ProfileScreen
 import fr.rgld.firenet.ui.SettingsButton
 import fr.rgld.firenet.ui.SettingsScreen
 import fr.rgld.firenet.ui.StoveListScreen
@@ -65,6 +66,7 @@ private fun Root(app: FirenetApp) {
     var stoveId by rememberSaveable { mutableStateOf<String?>(null) }
     var showJournal by rememberSaveable { mutableStateOf(false) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showProfile by rememberSaveable { mutableStateOf(false) }
     var showAlerts by rememberSaveable { mutableStateOf(false) }
     var stoveName by rememberSaveable { mutableStateOf("") }
 
@@ -73,6 +75,7 @@ private fun Root(app: FirenetApp) {
         stoveId = null
         showAlerts = false
         showSettings = false
+        showProfile = false
         if (showJournal) JournalScreen(app, onBack = { showJournal = false })
         else LoginScreen(viewModel { LoginViewModel(account) }, onJournal = { showJournal = true })
         return
@@ -85,9 +88,11 @@ private fun Root(app: FirenetApp) {
     when {
         showJournal -> JournalScreen(app, onBack = { showJournal = false })
         showAlerts -> AlertsScreen(app.alerts, onBack = { showAlerts = false }, onJournal = { showJournal = true })
+        showProfile -> ProfileScreen(viewModel(key = "profile-$current") { ProfileViewModel(account) }, onBack = { showProfile = false })
         showSettings -> SettingsScreen(
             app.lock,
             onBack = { showSettings = false },
+            onProfile = { showProfile = true },
             onAlerts = { showAlerts = true },
             onJournal = { showJournal = true },
             onLogout = listViewModel::logout,
@@ -100,7 +105,7 @@ private fun Root(app: FirenetApp) {
         )
         opened != null -> StoveScreen(
             viewModel(key = "stove-$current-$opened") { StoveViewModel(account, opened) },
-            name = stoveName,
+            name = list.stoves.find { it.id == opened }?.name ?: stoveName,
             onBack = { stoveId = null },
         )
         else -> StoveListScreen(

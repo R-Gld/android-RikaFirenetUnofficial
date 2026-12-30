@@ -189,4 +189,21 @@
     <string name="locked">Aplicación bloqueada</string>
     <string name="unlock">Desbloquear</string>
     <string name="unlock_title">Desbloquear Rika Firenet</string>
+    <string name="profile">Perfil</string>
+    <string name="site_language">Idioma del sitio Rika Firenet</string>
+    <string name="country">País</string>
+    <string name="personal_data">Datos personales</string>
+    <string name="do_not_share">No quiero compartir mis datos personales</string>
+    <string name="first_name">Nombre</string>
+    <string name="last_name">Apellidos</string>
+    <string name="street">Calle</string>
+    <string name="street_number">Número</string>
+    <string name="zip">Código postal</string>
+    <string name="city">Ciudad</string>
+    <string name="phone">Número de teléfono</string>
+    <string name="search">Buscar</string>
+    <string name="rename">Renombrar la estufa</string>
+    <string name="stove_name">Nombre de la estufa</string>
+    <string name="saved">Guardado</string>
+    <string name="form_rejected">El sitio ha rechazado este cambio</string>
 </resources>

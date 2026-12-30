@@ -189,4 +189,21 @@
     <string name="locked">Appen er låst</string>
     <string name="unlock">Lås op</string>
     <string name="unlock_title">Lås Rika Firenet op</string>
+    <string name="profile">Profil</string>
+    <string name="site_language">Sprog på Rika Firenets websted</string>
+    <string name="country">Land</string>
+    <string name="personal_data">Personlige oplysninger</string>
+    <string name="do_not_share">Jeg vil ikke dele mine personlige oplysninger</string>
+    <string name="first_name">Fornavn</string>
+    <string name="last_name">Efternavn</string>
+    <string name="street">Gade</string>
+    <string name="street_number">Husnummer</string>
+    <string name="zip">Postnummer</string>
+    <string name="city">By</string>
+    <string name="phone">Telefonnummer</string>
+    <string name="search">Søg</string>
+    <string name="rename">Omdøb brændeovnen</string>
+    <string name="stove_name">Brændeovnens navn</string>
+    <string name="saved">Gemt</string>
+    <string name="form_rejected">Webstedet afviste denne ændring</string>
 </resources>

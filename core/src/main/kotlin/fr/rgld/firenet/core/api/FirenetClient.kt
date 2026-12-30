@@ -1,6 +1,8 @@
 package fr.rgld.firenet.core.api
 
 import fr.rgld.firenet.core.EventLog
+import fr.rgld.firenet.core.model.Profile
+import fr.rgld.firenet.core.model.ProfileForm
 import fr.rgld.firenet.core.model.Stove
 import fr.rgld.firenet.core.model.StoveControls
 import fr.rgld.firenet.core.model.StoveData
@@ -22,6 +24,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
 
 /** Talks to the Rika Firenet website. Each call is a single attempt: retries belong to the repository. */
 class FirenetClient(
@@ -103,6 +106,62 @@ class FirenetClient(
         if (!body.contains("OK")) throw FirenetException.ControlsRejected()
     }
 
+    suspend fun rename(stoveId: String, name: String) {
+        val path = "web/edit"
+        val fields = formFields(form(url(path).newBuilder().addPathSegment(stoveId).build(), "editStove"))
+        if (name.isBlank() || fields["stoveID"] != stoveId || "name" !in fields || "token" !in fields) {
+            events.log("Unexpected form to rename a stove: ${fields.keys}")
+            throw FirenetException.UnexpectedContent()
+        }
+        submit(path, fields + ("name" to name))
+    }
+
+    suspend fun profile(): ProfileForm {
+        val form = form(url("web/profile"), "profileForm")
+        val fields = formFields(form)
+        val missing = PROFILE_FIELDS - fields.keys
+        if (missing.isNotEmpty()) events.log("Profile fields missing: $missing")
+        fun options(name: String) = form.select("select[name=$name] option").filter { it.`val`().isNotEmpty() }
+        fun field(name: String) = fields[name].orEmpty()
+        return ProfileForm(
+            Profile(
+                field("language"), field("country"), ANONYMOUS in fields, field("firstName"), field("lastName"),
+                field("street"), field("streetNumber"), field("zip"), field("city"), field("phone"),
+            ),
+            languages = options("language").associate { it.`val`() to it.text() },
+            countries = options("country").map { it.`val`() },
+        )
+    }
+
+    suspend fun saveProfile(profile: Profile) {
+        val current = formFields(form(url("web/profile"), "profileForm"))
+        val wanted = with(profile) {
+            mapOf(
+                "language" to language, "country" to country, "firstName" to firstName, "lastName" to lastName,
+                "street" to street, "streetNumber" to streetNumber, "zip" to zip, "city" to city, "phone" to phone,
+            )
+        }
+        val fields = current - ANONYMOUS + wanted.filterKeys { it in current }
+        submit("web/profile", if (profile.anonymous) fields + (ANONYMOUS to "on") else fields)
+    }
+
+    private suspend fun form(url: HttpUrl, id: String): Element {
+        val page = Jsoup.parse(get(url))
+        return page.getElementById(id) ?: run {
+            events.log("No form $id, ids: ${page.select("[id]").take(20).map { it.id() }}")
+            throw FirenetException.UnexpectedContent()
+        }
+    }
+
+    /** The website answers an accepted form by going back to the list of stoves. */
+    private suspend fun submit(path: String, fields: Map<String, String>) {
+        val form = FormBody.Builder().apply { fields.forEach { (name, value) -> add(name, value) } }.build()
+        val reply = send(Request.Builder().url(url(path)).post(form).build())
+        if (reply.code in 302..303 && reply.location?.contains("/web/summary") == true) return
+        checked(reply)
+        throw FirenetException.FormRejected()
+    }
+
     fun clearSession() = cookieJar.clear()
 
     private fun url(path: String): HttpUrl = baseUrl.newBuilder().addPathSegments(path).build()
@@ -141,6 +200,8 @@ class FirenetClient(
     }
 
     private companion object {
-        val STOVE_ID = Regex("(?<=api/client/)[^/]+")
+        const val ANONYMOUS = "anonymize"
+        val PROFILE_FIELDS = setOf("language", "country", "firstName", "lastName", "street", "streetNumber", "zip", "city", "phone")
+        val STOVE_ID = Regex("(?<=api/client/|web/edit/)[^/]+")
     }
 }

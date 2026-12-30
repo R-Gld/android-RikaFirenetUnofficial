@@ -189,4 +189,21 @@
     <string name="locked">App gesperrt</string>
     <string name="unlock">Entsperren</string>
     <string name="unlock_title">Rika Firenet entsperren</string>
+    <string name="profile">Profil</string>
+    <string name="site_language">Sprache der Website Rika Firenet</string>
+    <string name="country">Land</string>
+    <string name="personal_data">Persönliche Daten</string>
+    <string name="do_not_share">Ich möchte meine persönlichen Daten nicht teilen</string>
+    <string name="first_name">Vorname</string>
+    <string name="last_name">Nachname</string>
+    <string name="street">Straße</string>
+    <string name="street_number">Hausnummer</string>
+    <string name="zip">Postleitzahl</string>
+    <string name="city">Ort</string>
+    <string name="phone">Telefonnummer</string>
+    <string name="search">Suchen</string>
+    <string name="rename">Ofen umbenennen</string>
+    <string name="stove_name">Name des Ofens</string>
+    <string name="saved">Gespeichert</string>
+    <string name="form_rejected">Die Website hat diese Änderung abgelehnt</string>
 </resources>
